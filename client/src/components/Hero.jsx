@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, Github, Linkedin, Mail, MapPin, CheckCircle2 } from 'lucide-react';
+import { trackEventApi } from '../api/apiService';
 
 const Gojo3DCanvas = lazy(() => import('./Gojo3DCanvas').then((m) => ({ default: m.Gojo3DCanvas })));
 
@@ -92,6 +93,7 @@ export const Hero = ({ profile }) => {
                 href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEventApi('resume_download', 'hero')}
                 className="px-5 py-3 rounded-xl bg-[#171c28] text-[#F8FAFC] font-medium text-xs sm:text-sm hover:bg-[#22293a] transition-all flex items-center gap-2 no-underline"
               >
                 <Download className="w-4 h-4 text-[#15D8B3]" />

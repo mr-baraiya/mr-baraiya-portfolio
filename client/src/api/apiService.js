@@ -320,3 +320,102 @@ export const fetchLeetCodeStats = async () => {
     return null;
   }
 };
+
+// --- Testimonials APIs ---
+export const fetchTestimonials = async () => {
+  try {
+    const response = await axios.get(`${API_BASE}/testimonials`);
+    return response.data;
+  } catch (error) {
+    return [];
+  }
+};
+
+export const addTestimonialApi = async (data) => {
+  try {
+    const response = await axios.post(`${API_BASE}/testimonials`, data, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to add testimonial' };
+  }
+};
+
+export const updateTestimonialApi = async (id, data) => {
+  try {
+    const response = await axios.put(`${API_BASE}/testimonials/${id}`, data, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to update testimonial' };
+  }
+};
+
+export const deleteTestimonialApi = async (id) => {
+  try {
+    const response = await axios.delete(`${API_BASE}/testimonials/${id}`, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to delete testimonial' };
+  }
+};
+
+// --- Engineering Notes / Blog APIs ---
+export const fetchNotes = async () => {
+  try {
+    const response = await axios.get(`${API_BASE}/notes`);
+    return response.data;
+  } catch (error) {
+    return [];
+  }
+};
+
+export const fetchAdminNotes = async () => {
+  try {
+    const response = await axios.get(`${API_BASE}/notes/admin/all`, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    return [];
+  }
+};
+
+export const addNoteApi = async (data) => {
+  try {
+    const response = await axios.post(`${API_BASE}/notes`, data, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to publish note' };
+  }
+};
+
+export const updateNoteApi = async (id, data) => {
+  try {
+    const response = await axios.put(`${API_BASE}/notes/${id}`, data, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to update note' };
+  }
+};
+
+export const deleteNoteApi = async (id) => {
+  try {
+    const response = await axios.delete(`${API_BASE}/notes/${id}`, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { error: 'Failed to delete note' };
+  }
+};
+
+// --- Lightweight Privacy-Friendly Analytics APIs ---
+export const trackEventApi = (type, target = 'global') => {
+  try {
+    axios.post(`${API_BASE}/analytics/event`, { type, target }).catch(() => {});
+  } catch {}
+};
+
+export const fetchAnalyticsSummary = async () => {
+  try {
+    const response = await axios.get(`${API_BASE}/analytics`, getAuthHeaders());
+    return response.data;
+  } catch (error) {
+    return { totals: {}, entries: [] };
+  }
+};

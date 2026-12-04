@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Mail, Send, MapPin, Phone, Github, Linkedin, Code2,
   Terminal, BarChart2, Award, Brain, Twitter, Youtube, Instagram
 } from 'lucide-react';
 import { SiWhatsapp } from 'react-icons/si';
-import { submitContactForm } from '../api/apiService';
+import { submitContactForm, trackEventApi } from '../api/apiService';
 
 export const Contact = ({ profile, onMessageSent }) => {
+  const [searchParams] = useSearchParams();
   const email = profile?.email || 'baraiyavishalbhai32@gmail.com';
   const phone = profile?.phone || '+91 7383359679';
   const location = profile?.location || 'Botad & Rajkot, Gujarat, India - 364710 (Freelance & Remote)';
@@ -30,6 +32,21 @@ export const Contact = ({ profile, onMessageSent }) => {
 
   const [formErrors, setFormErrors] = useState({});
   const [status, setStatus] = useState({ loading: false, success: false, error: null, responseMsg: '' });
+
+  // Pre-fill form if user arrived from the Quote Estimator
+  useEffect(() => {
+    const paramType = searchParams.get('type');
+    const paramSubject = searchParams.get('subject');
+    const paramMessage = searchParams.get('message');
+    if (paramType || paramSubject || paramMessage) {
+      setFormData((prev) => ({
+        ...prev,
+        inquiryType: paramType || prev.inquiryType,
+        subject: paramSubject || prev.subject,
+        message: paramMessage || prev.message,
+      }));
+    }
+  }, [searchParams]);
 
   const validateField = (name, value) => {
     let err = '';
@@ -97,7 +114,7 @@ export const Contact = ({ profile, onMessageSent }) => {
       setStatus({
         loading: false,
         success: false,
-        error: err.response?.data?.error || err.message || 'Failed to send message. Please try again.',
+        error: err?.error || err?.response?.data?.error || err?.message || 'Failed to send message. Please try again.',
         responseMsg: ''
       });
     }
@@ -153,6 +170,7 @@ export const Contact = ({ profile, onMessageSent }) => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackEventApi('whatsapp_click', 'contact_page')}
                   className="flex items-start gap-4 p-4 rounded-xl bg-[#171c28] hover:bg-[#22293a] transition-colors no-underline group"
                 >
                   <SiWhatsapp className="w-5 h-5 text-[#15D8B3] flex-shrink-0 mt-0.5 group-hover:scale-105 transition-transform" />

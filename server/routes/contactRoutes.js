@@ -164,11 +164,16 @@ router.post('/:id/reply', protectAdmin, async (req, res) => {
 // DELETE a contact message (Protected)
 router.delete('/:id', protectAdmin, async (req, res) => {
   try {
+    const { id } = req.params;
     if (mongoose.connection.readyState === 1) {
-      await Contact.findByIdAndDelete(req.params.id);
+      if (mongoose.Types.ObjectId.isValid(id)) {
+        await Contact.findByIdAndDelete(id);
+      } else {
+        await Contact.deleteOne({ _id: id });
+      }
       return res.json({ success: true, message: 'Message deleted from MongoDB database' });
     }
-    const idx = fallbackMessages.findIndex(m => m._id === req.params.id);
+    const idx = fallbackMessages.findIndex(m => m._id === id);
     if (idx !== -1) fallbackMessages.splice(idx, 1);
     return res.json({ success: true, message: 'Message removed from memory' });
   } catch (error) {

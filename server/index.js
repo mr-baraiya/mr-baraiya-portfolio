@@ -11,6 +11,9 @@ import galleryRoutes from './routes/galleryRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import authRoutes, { initAdminUser } from './routes/authRoutes.js';
 import leetcodeRoutes from './routes/leetcodeRoutes.js';
+import testimonialRoutes from './routes/testimonialRoutes.js';
+import noteRoutes from './routes/noteRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
 
 dotenv.config();
 
@@ -105,6 +108,8 @@ const PUBLIC_CACHEABLE_ROUTES = [
   '/api/experience',
   '/api/gallery',
   '/api/leetcode',
+  '/api/testimonials',
+  '/api/notes',
 ];
 
 app.use((req, res, next) => {
@@ -134,6 +139,9 @@ app.use('/api/gallery', galleryRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/leetcode', leetcodeRoutes);
+app.use('/api/testimonials', testimonialRoutes);
+app.use('/api/notes', noteRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Database status & system health route
 app.get('/api/status', (req, res) => {

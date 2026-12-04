@@ -93,8 +93,8 @@ export default defineConfig({
           },
         ],
 
-        // Show offline.html when navigation fails (user is offline)
-        navigateFallback: '/offline.html',
+        // Serve cached SPA shell when navigating offline so cached routes still work
+        navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/, /^\/admin/],
 
         // Skip waiting so new SW activates immediately

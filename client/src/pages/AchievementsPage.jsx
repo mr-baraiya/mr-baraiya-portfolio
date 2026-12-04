@@ -159,13 +159,11 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
             return (
               <div 
                 key={idx}
-                className="glass-card p-6 md:p-8 bg-[#0c0d14] border-white/10 space-y-4 hover:border-[#15D8B3]/50 transition-all duration-300 group"
+                className="p-6 md:p-8 rounded-2xl bg-[#0c0e16] space-y-4 hover:bg-[#10131e] transition-colors group"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-[#15D8B3]/10 border border-[#15D8B3]/30 flex items-center justify-center text-[#15D8B3] group-hover:scale-110 transition-transform">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <span className="text-[11px] font-mono font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#15D8B3]">
+                  <Icon className="w-6 h-6 text-[#15D8B3]" />
+                  <span className="text-[11px] font-mono font-semibold text-[#15D8B3]">
                     {item.badge}
                   </span>
                 </div>
@@ -179,7 +177,7 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
                   </div>
                 </div>
 
-                <p className="text-xs text-[#F8FAFC]/80 leading-relaxed font-light">
+                <p className="text-xs text-[#F8FAFC]/80 leading-relaxed font-normal">
                   {item.description}
                 </p>
               </div>
@@ -188,28 +186,26 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
         </div>
 
         {/* NPTEL Elite Certifications Banner */}
-        <div className="glass-card p-6 sm:p-8 bg-[#0c0d14] border-white/10 space-y-6">
+        <div className="p-6 sm:p-8 rounded-2xl bg-[#0c0e16] space-y-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#15D8B3]/10 border border-[#15D8B3]/30 flex items-center justify-center text-[#15D8B3]">
-              <BookOpen className="w-5 h-5" />
-            </div>
+            <BookOpen className="w-5 h-5 text-[#15D8B3]" />
             <div>
               <h2 className="text-2xl font-bold text-white">NPTEL Elite Certifications</h2>
-              <p className="text-xs text-[#F8FAFC]/70 font-mono">IIT Kharagpur & IIT Madras Certified</p>
+              <p className="text-xs text-[#F8FAFC]/70 font-mono">IIT Kharagpur &amp; IIT Madras Certified</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-white/[0.08]">
             {activeNptelList.map((cert, idx) => (
-              <div key={idx} className="p-5 rounded-xl bg-[#050508] border border-white/10 space-y-3 hover:border-[#15D8B3]/40 transition-all">
+              <div key={idx} className="space-y-2">
                 <div className="space-y-1">
                   <h4 className="text-sm font-bold text-white leading-snug">{cert.title}</h4>
                   <div className="text-xs text-[#F8FAFC]/70 font-mono">{cert.issuer}</div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                <div className="flex items-center justify-between pt-2">
                   <span className="text-xs font-mono font-bold text-[#15D8B3]">{cert.score}</span>
                   {cert.pdfUrl && (
-                    <a href={cert.pdfUrl} target="_blank" rel="noreferrer" className="text-xs font-mono text-[#F8FAFC]/80 hover:text-[#15D8B3] no-underline">
+                    <a href={cert.pdfUrl} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-lg bg-[#171c28] text-xs font-mono text-white hover:bg-[#22293a] no-underline">
                       <span>View Proof</span>
                     </a>
                   )}
@@ -223,18 +219,18 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
         <div className="space-y-6">
           <div className="space-y-1">
             <span className="text-xs font-mono font-bold text-[#15D8B3]">Verified Proof Gallery</span>
-            <h2 className="text-2xl font-bold text-[#F8FAFC]">Certificates & Award Proofs</h2>
+            <h2 className="text-2xl font-bold text-[#F8FAFC]">Certificates &amp; Award Proofs</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {activeGalleryList.map((cert, idx) => (
               <div 
                 key={idx}
-                className="glass-card overflow-hidden bg-[#0c0d14] border-white/10 flex flex-col justify-between group hover:border-[#15D8B3]/50 transition-all cursor-pointer"
+                className="overflow-hidden rounded-2xl bg-[#0c0e16] p-4 sm:p-5 flex flex-col justify-between group hover:bg-[#10131e] transition-colors cursor-pointer space-y-4"
                 onClick={() => setActiveCertificateModal(cert)}
               >
-                <div>
-                  <div className="h-48 overflow-hidden bg-[#050508] relative flex items-center justify-center p-2 border-b border-white/10">
+                <div className="space-y-3">
+                  <div className="h-44 rounded-xl overflow-hidden bg-[#050508] flex items-center justify-center p-2">
                     <img 
                       src={cert.imgUrl || FALLBACK_CERT_IMAGE} 
                       alt={cert.title}
@@ -242,12 +238,12 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
                       onError={(e) => { e.target.onerror = null; e.target.src = FALLBACK_CERT_IMAGE; }}
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 p-1"
                     />
-                    <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#050508]/90 text-[10px] font-mono text-[#15D8B3] border border-[#15D8B3]/30 font-semibold backdrop-blur-md">
-                      {cert.category}
-                    </span>
                   </div>
 
-                  <div className="p-6 space-y-2">
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono text-[#15D8B3] font-semibold uppercase tracking-wider block">
+                      {cert.category}
+                    </span>
                     <h3 className="text-base font-bold text-white group-hover:text-[#15D8B3] transition-colors leading-snug">
                       {cert.title}
                     </h3>
@@ -257,7 +253,7 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
                   </div>
                 </div>
 
-                <div className="p-5 pt-3 border-t border-white/10 flex items-center justify-between mt-auto">
+                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between mt-auto">
                   <span className="text-xs font-mono font-bold text-[#15D8B3] group-hover:underline">
                     Preview Certificate
                   </span>
@@ -275,23 +271,23 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
           onClick={(e) => { if (e.target === e.currentTarget) setActiveCertificateModal(null); }}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
         >
-          <div className="bg-[#0c0d14] border border-[#15D8B3]/40 rounded-2xl max-w-3xl w-full p-6 space-y-6 relative overflow-hidden shadow-2xl">
+          <div className="bg-[#0c0e16] rounded-2xl max-w-3xl w-full p-6 space-y-6 relative overflow-hidden shadow-2xl">
             <button 
               onClick={() => setActiveCertificateModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-[#050508] border border-white/10 text-[#F8FAFC] hover:text-[#15D8B3] cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-lg bg-[#171c28] text-[#F8FAFC] hover:bg-[#22293a] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="space-y-1 pr-10">
-              <span className="px-3 py-0.5 rounded-full bg-[#15D8B3]/10 text-xs font-mono text-[#15D8B3] border border-[#15D8B3]/30">
+              <span className="text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider block">
                 {activeCertificateModal.category}
               </span>
-              <h3 className="text-2xl font-bold text-white pt-2">{activeCertificateModal.title}</h3>
+              <h3 className="text-2xl font-bold text-white pt-1">{activeCertificateModal.title}</h3>
               <p className="text-xs font-mono text-[#F8FAFC]/70">{activeCertificateModal.issuer}</p>
             </div>
 
-            <div className="h-80 sm:h-96 rounded-xl bg-[#050508] border border-white/10 overflow-hidden flex items-center justify-center p-3">
+            <div className="h-80 sm:h-96 rounded-xl bg-[#050508] overflow-hidden flex items-center justify-center p-3">
               <img 
                 src={activeCertificateModal.imgUrl || FALLBACK_CERT_IMAGE} 
                 alt={activeCertificateModal.title} 
@@ -300,13 +296,13 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-4 pt-2">
+            <div className="flex items-center justify-end gap-3 pt-2">
               {activeCertificateModal.pdfUrl && (
                 <a 
                   href={activeCertificateModal.pdfUrl} 
                   target="_blank" 
                   rel="noreferrer" 
-                  className="px-5 py-2.5 rounded-lg bg-[#15D8B3] text-[#050508] font-bold text-xs flex items-center gap-2 no-underline"
+                  className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] font-bold text-xs flex items-center gap-2 no-underline hover:bg-[#12be9d]"
                 >
                   <FileText className="w-4 h-4" />
                   <span>Open Official Document</span>
@@ -314,7 +310,7 @@ export const AchievementsPage = ({ galleryItems = [] }) => {
               )}
               <button 
                 onClick={() => setActiveCertificateModal(null)}
-                className="px-5 py-2.5 rounded-lg bg-[#050508] text-[#F8FAFC] border border-white/15 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#171c28] text-white hover:bg-[#22293a] text-xs font-semibold cursor-pointer"
               >
                 Close
               </button>

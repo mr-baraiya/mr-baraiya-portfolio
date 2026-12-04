@@ -1,5 +1,6 @@
 import express from 'express';
 import https from 'https';
+import mongoose from 'mongoose';
 import Gallery from '../models/Gallery.js';
 import { protectAdmin } from '../middleware/authMiddleware.js';
 
@@ -7,6 +8,8 @@ const router = express.Router();
 
 const YOUTUBE_CHANNEL_ID = 'UCCbef6kZhXUeBSMu_FGBXMw';
 const YOUTUBE_RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
+const YOUTUBE_SYNC_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutes
+let lastSyncAt = 0;
 
 // Helper to fetch YouTube RSS Feed
 const fetchYouTubeRSS = () => {
@@ -23,8 +26,13 @@ const fetchYouTubeRSS = () => {
 };
 
 // Auto-sync function to fetch latest videos from YouTube RSS feed and store new ones in MongoDB
-export const syncYouTubeVideos = async () => {
+export const syncYouTubeVideos = async ({ force = false } = {}) => {
   try {
+    if (mongoose.connection.readyState !== 1) return;
+    const now = Date.now();
+    if (!force && now - lastSyncAt < YOUTUBE_SYNC_COOLDOWN_MS) return;
+    lastSyncAt = now;
+
     const xml = await fetchYouTubeRSS();
     if (!xml) return;
 
@@ -86,13 +94,10 @@ export const syncYouTubeVideos = async () => {
   }
 };
 
-// Initial auto-sync trigger on server startup
-syncYouTubeVideos();
-
-// GET all gallery items directly from MongoDB database (and trigger background YouTube check)
+// GET all gallery items directly from MongoDB database (with throttled background YouTube check)
 router.get('/', async (req, res) => {
   try {
-    // Trigger background check for new YouTube videos
+    // Trigger throttled background check for new YouTube videos
     syncYouTubeVideos().catch(() => {});
 
     const items = await Gallery.find().sort({ createdAt: -1 });
@@ -106,7 +111,7 @@ router.get('/', async (req, res) => {
 // POST /api/gallery/sync-youtube - Trigger instant sync of YouTube Channel videos (Protected)
 router.post('/sync-youtube', protectAdmin, async (req, res) => {
   try {
-    await syncYouTubeVideos();
+    await syncYouTubeVideos({ force: true });
     const videoItems = await Gallery.find({ category: 'Videos' }).sort({ createdAt: -1 });
     return res.json({ success: true, message: 'YouTube channel videos synced with MongoDB!', count: videoItems.length, videos: videoItems });
   } catch (error) {

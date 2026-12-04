@@ -57,30 +57,30 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
         {/* ================= SECTION 1: CERTIFICATES & ACHIEVEMENTS GALLERY ================= */}
         <div className="space-y-10">
           {/* Certificate Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10 pb-6">
-            <div className="space-y-2 text-center md:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c0d14] border border-[#15D8B3]/30 text-xs font-mono text-[#15D8B3]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
+            <div className="space-y-1.5 text-center md:text-left">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
                 <span>Verified Credentials</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC]">
                 Certificates &amp; Achievements
               </h2>
-              <p className="text-xs sm:text-sm text-[#F8FAFC]/75 font-light max-w-xl">
+              <p className="text-xs sm:text-sm text-[#F8FAFC]/75 font-normal max-w-xl">
                 Official certificates, hackathon honors, and technical credentials.
               </p>
             </div>
 
-            {/* Desktop Category Filter Tabs */}
-            <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {/* Desktop Category Filter Tabs — Wrapped cleanly with zero clipping */}
+            <div className="hidden sm:flex flex-wrap items-center gap-2">
               {certCategories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer ${
                     selectedCategory === cat
-                      ? 'bg-[#15D8B3] text-[#050508] font-bold shadow-md shadow-[#15D8B3]/20'
-                      : 'bg-[#0c0d14] text-[#F8FAFC]/75 border border-white/10 hover:border-[#15D8B3]/50 hover:text-[#15D8B3]'
+                      ? 'bg-[#15D8B3] text-[#050508] font-bold'
+                      : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                   }`}
                 >
                   {cat.charAt(0) + cat.slice(1).toLowerCase()}
@@ -93,7 +93,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#0c0d14] text-[#15D8B3] border border-[#15D8B3]/40 text-xs font-mono font-bold outline-none cursor-pointer"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#171c28] text-[#15D8B3] text-xs font-mono font-bold outline-none cursor-pointer"
               >
                 {certCategories.map((cat) => (
                   <option key={cat} value={cat} className="bg-[#050508] text-[#F8FAFC]">
@@ -279,7 +279,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
             <div className="text-center pt-4">
               <button
                 onClick={() => setShowAllCertificates(!showAllCertificates)}
-                className="px-6 py-3 rounded-xl bg-[#0c0d14] border border-white/10 text-[#15D8B3] hover:border-[#15D8B3] text-xs font-mono font-bold transition-all cursor-pointer shadow-lg"
+                className="px-6 py-3 rounded-xl bg-[#171c28] text-white hover:bg-[#22293a] text-xs font-mono font-bold transition-all cursor-pointer"
               >
                 {showAllCertificates ? 'Show Fewer Certificates' : `View All Certificates (${certGridItems.length})`}
               </button>
@@ -287,12 +287,12 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
           )}
         </div>
 
-        {/* ================= SECTION 2: YOUTUBE VIDEO DEMONSTRATIONS (4 Columns per Row on Desktop) ================= */}
+        {/* ================= SECTION 2: YOUTUBE VIDEO DEMONSTRATIONS ================= */}
         {videoItems.length > 0 && (
-          <div className="space-y-10 pt-10 border-t border-white/10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/10 pb-6">
-              <div className="space-y-2 text-center md:text-left">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c0d14] border border-[#15D8B3]/30 text-xs font-mono text-[#15D8B3]">
+          <div className="space-y-10 pt-10 border-t border-white/[0.08]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-6">
+              <div className="space-y-1.5 text-center md:text-left">
+                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
                   <Video className="w-3.5 h-3.5" />
                   <span>Video Showcase</span>
                 </div>
@@ -304,7 +304,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                 href="https://www.youtube.com/@Vi.685_junior"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0c0d14] border border-white/10 text-xs font-mono font-bold text-[#15D8B3] hover:border-[#15D8B3] transition-all no-underline shrink-0"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#171c28] text-xs font-mono font-bold text-white hover:bg-[#22293a] transition-all no-underline shrink-0"
               >
                 <span>Visit YouTube Channel ↗</span>
               </a>
@@ -316,9 +316,9 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                 <div
                   key={item._id}
                   onClick={() => setActiveModalItem(item)}
-                  className="group bg-[#0c0d14] border border-white/10 rounded-2xl overflow-hidden flex flex-col hover:border-[#15D8B3]/50 hover:-translate-y-1.5 transition-all duration-300 shadow-xl cursor-pointer justify-between"
+                  className="group bg-[#0c0e16] rounded-2xl overflow-hidden flex flex-col hover:bg-[#10131e] transition-colors cursor-pointer justify-between p-4 space-y-3"
                 >
-                  <div className="relative aspect-[16/10] bg-[#050508] overflow-hidden border-b border-white/10">
+                  <div className="relative aspect-[16/10] bg-[#050508] rounded-xl overflow-hidden">
                     <CachedImage
                       src={item.image}
                       alt={item.title}
@@ -333,9 +333,9 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                     </div>
                   </div>
 
-                  <div className="p-5 flex flex-col flex-grow justify-between space-y-3">
+                  <div className="flex flex-col flex-grow justify-between space-y-3">
                     <div className="space-y-1">
-                      <span className="text-[10px] font-mono text-[#15D8B3] font-semibold">
+                      <span className="text-[10px] font-mono text-[#15D8B3] font-semibold uppercase tracking-wider">
                         YouTube Demo
                       </span>
                       <h3 className="text-xs font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors leading-snug line-clamp-2">
@@ -343,7 +343,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                       </h3>
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
                       <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-[#15D8B3]">
                         <span>Watch Video</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
               <div className="text-center pt-4">
                 <button
                   onClick={() => setShowAllVideos(!showAllVideos)}
-                  className="px-6 py-3 rounded-xl bg-[#0c0d14] border border-white/10 text-[#15D8B3] hover:border-[#15D8B3] text-xs font-mono font-bold transition-all cursor-pointer shadow-lg"
+                  className="px-6 py-3 rounded-xl bg-[#171c28] text-white hover:bg-[#22293a] text-xs font-mono font-bold transition-all cursor-pointer"
                 >
                   {showAllVideos ? 'Show Fewer Videos' : `View All Videos (${videoItems.length})`}
                 </button>
@@ -375,18 +375,18 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
           onClick={(e) => { if (e.target === e.currentTarget) setActiveModalItem(null); }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050508]/90 backdrop-blur-md animate-fadeIn"
         >
-          <div className="relative bg-[#0c0d14] border border-[#15D8B3]/50 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="relative bg-[#0c0e16] rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-8 shadow-2xl space-y-6">
             
             <button
               onClick={() => setActiveModalItem(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 text-[#F8FAFC]/70 hover:text-white hover:bg-white/10 transition-colors border border-white/10 cursor-pointer z-10"
+              className="absolute top-4 right-4 p-2 rounded-lg bg-[#171c28] text-white hover:bg-[#22293a] transition-colors cursor-pointer z-10"
             >
               <X className="w-4 h-4" />
             </button>
 
             {/* Video or Image Preview */}
             {activeModalItem.embedUrl ? (
-              <div className="relative aspect-video bg-[#050508] rounded-xl overflow-hidden border border-white/10 shadow-inner">
+              <div className="relative aspect-video bg-[#050508] rounded-xl overflow-hidden shadow-inner">
                 <iframe
                   src={activeModalItem.embedUrl}
                   title={activeModalItem.title}
@@ -396,7 +396,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                 ></iframe>
               </div>
             ) : (
-              <div className="relative bg-[#050508] rounded-xl overflow-hidden border border-white/10 p-4 flex items-center justify-center min-h-[300px]">
+              <div className="relative bg-[#050508] rounded-xl overflow-hidden p-4 flex items-center justify-center min-h-[300px]">
                 <CachedImage
                   src={activeModalItem.image}
                   alt={activeModalItem.title}
@@ -410,9 +410,9 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
 
             {/* Details */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#15D8B3]/10 text-[#15D8B3] text-xs font-mono font-semibold border border-[#15D8B3]/30">
-                  {activeModalProject?.category || activeModalItem.category}
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-[#15D8B3] text-xs font-mono font-semibold uppercase tracking-wider">
+                  {activeModalItem.category}
                 </span>
                 {activeModalItem.issuer && (
                   <span className="text-xs font-mono text-[#F8FAFC]/60">
@@ -426,20 +426,20 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
               </h3>
 
               {activeModalItem.description && (
-                <p className="text-sm text-[#F8FAFC]/80 font-light leading-relaxed">
+                <p className="text-sm text-[#F8FAFC]/80 font-normal leading-relaxed">
                   {activeModalItem.description}
                 </p>
               )}
 
               {/* Document/Credential Action Buttons */}
               {(activeModalItem.pdfUrl || activeModalItem.credentialUrl) && (
-                <div className="pt-4 border-t border-white/10 flex flex-wrap gap-3">
+                <div className="pt-4 border-t border-white/[0.08] flex flex-wrap gap-3">
                   {activeModalItem.pdfUrl && (
                     <a
                       href={activeModalItem.pdfUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all flex items-center gap-2 no-underline shadow-md shadow-[#15D8B3]/20"
+                      className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all flex items-center gap-2 no-underline"
                     >
                       <FileText className="w-4 h-4" />
                       <span>View PDF Certificate</span>
@@ -450,7 +450,7 @@ export const Gallery = ({ items = [], loading = false, onRetry }) => {
                       href={activeModalItem.credentialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-5 py-2.5 rounded-xl bg-white/5 text-[#F8FAFC] font-semibold text-xs border border-white/10 hover:border-white transition-all flex items-center gap-2 no-underline"
+                      className="px-5 py-2.5 rounded-xl bg-[#171c28] text-white font-semibold text-xs hover:bg-[#22293a] transition-all flex items-center gap-2 no-underline"
                     >
                       <ExternalLink className="w-4 h-4 text-[#15D8B3]" />
                       <span>Verify Credential ↗</span>

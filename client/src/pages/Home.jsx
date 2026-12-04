@@ -13,12 +13,16 @@ import {
   LayoutDashboard,
   Server,
   Rocket,
-  MessageCircle
+  MessageCircle,
+  Quote,
+  BookOpen
 } from 'lucide-react';
 import Hero from '../components/Hero';
 import OpenSourceContributions from '../components/OpenSourceContributions';
 import GitHubActivity from '../components/GitHubActivity';
 import LeetCodeStats from '../components/LeetCodeStats';
+import ProjectQuoteEstimator from '../components/ProjectQuoteEstimator';
+import FaqSection from '../components/FaqSection';
 import { SkeletonGrid, SkeletonProjectCard } from '../components/SkeletonLoader';
 
 const FALLBACK_IMAGE =
@@ -76,7 +80,7 @@ const PROCESS_STEPS = [
   },
 ];
 
-export const Home = ({ profile, projects, skills, experiences, loading = false, onRetry }) => {
+export const Home = ({ profile, projects, skills, experiences, testimonials = [], loading = false, onRetry }) => {
   const selectedIds =
     Array.isArray(profile?.featuredProjectIds) && profile.featuredProjectIds.length > 0
       ? profile.featuredProjectIds
@@ -277,20 +281,26 @@ export const Home = ({ profile, projects, skills, experiences, loading = false, 
                   Designed, built, and launched a complete web portal for an authorized LIC insurance advisor in Botad. Visitors can easily browse life insurance, retirement, and child education plans or apply to become a certified LIC advisor.
                 </p>
 
-                <ul className="space-y-2 text-xs sm:text-sm text-[#F8FAFC]/75">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#15D8B3] shrink-0 mt-0.5" />
-                    <span>Live client website running at rmbinsurancecareer.com</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#15D8B3] shrink-0 mt-0.5" />
-                    <span>Clear sections for insurance guidance, IRDAI training &amp; direct WhatsApp/call inquiries</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#15D8B3] shrink-0 mt-0.5" />
-                    <span>Mobile-responsive UI, local Google SEO setup, and fast Vercel deployment</span>
-                  </li>
-                </ul>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                    <span className="text-[11px] font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">Problem</span>
+                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed">
+                      Needed a trusted online presence to explain LIC plans and capture advisor recruitment inquiries beyond word-of-mouth.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                    <span className="text-[11px] font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">What Was Built</span>
+                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed">
+                      Structured bilingual-friendly plan showcase, IRDAI career funnel, and one-tap WhatsApp/call inquiry flow.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                    <span className="text-[11px] font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">Outcome</span>
+                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed">
+                      Live production site at rmbinsurancecareer.com with local Botad SEO and fast mobile loading.
+                    </p>
+                  </div>
+                </div>
 
                 <p className="text-[11px] font-mono text-[#15D8B3]/90 pt-1">
                   Freelance Project · Business Website · Responsive UI · Local SEO · Vercel
@@ -475,7 +485,105 @@ export const Home = ({ profile, projects, skills, experiences, loading = false, 
         </div>
       </section>
 
-      {/* 5. Core Tech Stack Section */}
+      {/* 5. Client Testimonials (rendered from MongoDB when published) */}
+      {Array.isArray(testimonials) && testimonials.length > 0 && (
+        <section id="testimonials" className="py-16 md:py-20 bg-[#050508] border-t border-white/[0.08]">
+          <div className="container-fluid space-y-8">
+            <div className="space-y-1.5 border-b border-white/[0.08] pb-5">
+              <span className="text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
+                Client Feedback
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">
+                What Clients &amp; Collaborators Say
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {testimonials.slice(0, 6).map((item, idx) => (
+                <div
+                  key={item._id || idx}
+                  className="p-6 rounded-2xl bg-[#0c0e16] flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-3">
+                    <Quote className="w-6 h-6 text-[#15D8B3]" />
+                    <p className="text-xs sm:text-sm text-[#F8FAFC]/85 leading-relaxed">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-white/[0.06] space-y-1">
+                    <div className="text-sm font-bold text-white">{item.name}</div>
+                    <div className="text-xs font-mono text-[#15D8B3]">
+                      {item.role}{item.company ? ` — ${item.company}` : ''}
+                    </div>
+                    {item.projectTitle && (
+                      <div className="text-[11px] font-mono text-[#F8FAFC]/55">
+                        Project: {item.projectTitle}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Experience Timeline */}
+      {displayExperiences.length > 0 && (
+        <section id="experience" className="py-16 md:py-20 bg-[#050508] border-t border-white/[0.08]">
+          <div className="container-fluid space-y-8">
+            <div className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/[0.08] pb-5 gap-4">
+              <div className="space-y-1.5">
+                <span className="text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
+                  Experience
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">
+                  Work History &amp; Roles
+                </h2>
+              </div>
+              <Link
+                to="/journey"
+                className="px-4 py-2.5 rounded-xl bg-[#171c28] text-xs font-mono font-semibold text-white hover:bg-[#22293a] transition-all no-underline flex items-center gap-2 shrink-0"
+              >
+                <span>View Full Timeline</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#15D8B3]" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {displayExperiences.map((item, idx) => (
+                <div
+                  key={item._id || idx}
+                  className="p-6 rounded-2xl bg-[#0c0e16] space-y-2.5 group hover:bg-[#10131e] transition-colors"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                    <span className="font-semibold text-[#15D8B3] uppercase">
+                      {item.type || 'Role'}
+                    </span>
+                    <span className="text-[#F8FAFC]/60">
+                      {item.period || item.location}
+                    </span>
+                  </div>
+
+                  <h3 className="text-base font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors">
+                    {item.role}{' '}
+                    <span className="text-[#15D8B3] font-normal text-xs sm:text-sm">
+                      — {item.company}
+                    </span>
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[#F8FAFC]/75 font-normal leading-relaxed">
+                    {item.description ||
+                      (Array.isArray(item.highlights) ? item.highlights[0] : item.highlights)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. Core Tech Stack Section */}
       {skillCategories.length > 0 && (
         <section id="skills" className="py-16 md:py-20 bg-[#050508] border-t border-white/[0.08]">
           <div className="container-fluid space-y-10">
@@ -523,12 +631,12 @@ export const Home = ({ profile, projects, skills, experiences, loading = false, 
         </section>
       )}
 
-      {/* 6. Engineering Proof: Open Source, LeetCode & GitHub */}
+      {/* 8. Engineering Proof: Open Source, LeetCode & GitHub */}
       <OpenSourceContributions />
       <LeetCodeStats />
       <GitHubActivity />
 
-      {/* 7. GitHub Sponsors Card */}
+      {/* 9. GitHub Sponsors Card */}
       <section id="sponsor" className="py-16 md:py-20 bg-[#050508] border-t border-white/[0.08]">
         <div className="container-fluid space-y-8">
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/[0.08] pb-5 gap-4">
@@ -587,62 +695,40 @@ export const Home = ({ profile, projects, skills, experiences, loading = false, 
         </div>
       </section>
 
-      {/* 8. Experience Timeline */}
-      {displayExperiences.length > 0 && (
-        <section id="experience" className="py-16 md:py-20 bg-[#050508] border-t border-white/[0.08]">
-          <div className="container-fluid space-y-8">
-            <div className="flex flex-col md:flex-row items-start md:items-end justify-between border-b border-white/[0.08] pb-5 gap-4">
-              <div className="space-y-1.5">
-                <span className="text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
-                  Experience
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]">
-                  Work History &amp; Roles
-                </h2>
-              </div>
-              <Link
-                to="/journey"
-                className="px-4 py-2.5 rounded-xl bg-[#171c28] text-xs font-mono font-semibold text-white hover:bg-[#22293a] transition-all no-underline flex items-center gap-2 shrink-0"
-              >
-                <span>View Full Timeline</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#15D8B3]" />
-              </Link>
+      {/* 10. Engineering Notes Callout */}
+      <section className="py-12 bg-[#050508] border-t border-white/[0.08]">
+        <div className="container-fluid">
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#0c0e16] flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
+                <BookOpen className="w-3.5 h-3.5" />
+                Engineering Notes
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-[#F8FAFC]">
+                Architecture Write-ups, SEO Notes &amp; Production Lessons
+              </h3>
+              <p className="text-xs sm:text-sm text-[#F8FAFC]/70 max-w-2xl">
+                Short practical notes from real builds — React performance, local business SEO in Gujarat, and MERN authentication patterns.
+              </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {displayExperiences.map((item, idx) => (
-                <div
-                  key={item._id || idx}
-                  className="p-6 rounded-2xl bg-[#0c0e16] space-y-2.5 group hover:bg-[#10131e] transition-colors"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <span className="font-semibold text-[#15D8B3] uppercase">
-                      {item.type || 'Role'}
-                    </span>
-                    <span className="text-[#F8FAFC]/60">
-                      {item.period || item.location}
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors">
-                    {item.role}{' '}
-                    <span className="text-[#15D8B3] font-normal text-xs sm:text-sm">
-                      — {item.company}
-                    </span>
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-[#F8FAFC]/75 font-normal leading-relaxed">
-                    {item.description ||
-                      (Array.isArray(item.highlights) ? item.highlights[0] : item.highlights)}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <Link
+              to="/notes"
+              className="px-5 py-2.5 rounded-xl bg-[#171c28] text-white text-xs font-semibold hover:bg-[#22293a] transition-all no-underline inline-flex items-center gap-2 shrink-0"
+            >
+              <span>Read Engineering Notes</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#15D8B3]" />
+            </Link>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {/* 9. Contact Banner */}
+      {/* 11. Quick Project Quote Estimator */}
+      <ProjectQuoteEstimator whatsappUrl={whatsappUrl} />
+
+      {/* 12. Frequently Asked Questions */}
+      <FaqSection />
+
+      {/* 13. Contact Banner */}
       <section className="py-20 bg-[#050508] border-t border-white/[0.08]">
         <div className="container-fluid">
           <div className="rounded-3xl bg-[#0c0e16] p-8 sm:p-12 text-center space-y-5 max-w-4xl mx-auto">

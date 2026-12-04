@@ -7,7 +7,10 @@ import {
   fetchSkills, addSkillApi, updateSkillApi, deleteSkillApi,
   fetchExperience, addExperienceApi, updateExperienceApi, deleteExperienceApi,
   fetchContactMessages, deleteContactMessage, replyContactMessageApi, fetchServerStatus, logoutAdmin,
-  uploadFileApi, changePasswordApi
+  uploadFileApi, changePasswordApi,
+  fetchTestimonials, addTestimonialApi, updateTestimonialApi, deleteTestimonialApi,
+  fetchAdminNotes, addNoteApi, updateNoteApi, deleteNoteApi,
+  fetchAnalyticsSummary
 } from '../api/apiService';
 import { invalidateAllCache } from '../api/cacheService';
 import { Lock, Key, Eye, EyeOff, ShieldCheck, CheckCircle2, AlertTriangle, CornerUpLeft, Send } from 'lucide-react';
@@ -27,6 +30,9 @@ export const AdminDashboard = ({ refreshData }) => {
   const [skills, setSkills] = useState([]);
   const [experiences, setExperiences] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [testimonials, setTestimonials] = useState([]);
+  const [notes, setNotes] = useState([]);
+  const [analytics, setAnalytics] = useState({ totals: {}, entries: [] });
 
   // Change Password Form State & Validation
   const [changePasswordForm, setChangePasswordForm] = useState({
@@ -122,6 +128,8 @@ export const AdminDashboard = ({ refreshData }) => {
   const [editingProject, setEditingProject] = useState(null);
   const [editingSkill, setEditingSkill] = useState(null);
   const [editingExperience, setEditingExperience] = useState(null);
+  const [editingTestimonial, setEditingTestimonial] = useState(null);
+  const [editingNote, setEditingNote] = useState(null);
 
   // Reply State for Messages
   const [replyingMsgId, setReplyingMsgId] = useState(null);
@@ -136,7 +144,16 @@ export const AdminDashboard = ({ refreshData }) => {
 
   const [projectForm, setProjectForm] = useState({
     title: '', description: '', longDescription: '', category: 'Full-Stack',
-    image: '', techStack: 'React, Node.js, MongoDB', githubUrl: '', liveUrl: '', featured: false
+    image: '', techStack: 'React, Node.js, MongoDB', githubUrl: '', liveUrl: '', featured: false,
+    problem: '', architecture: '', impact: ''
+  });
+
+  const [testimonialForm, setTestimonialForm] = useState({
+    name: '', role: '', company: '', projectTitle: '', quote: '', rating: 5, featured: true
+  });
+
+  const [noteForm, setNoteForm] = useState({
+    title: '', slug: '', category: 'Architecture', summary: '', content: '', readTime: '4 min read', tags: 'React, MERN', published: true
   });
 
   const [skillForm, setSkillForm] = useState({
@@ -180,14 +197,17 @@ export const AdminDashboard = ({ refreshData }) => {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [profData, galData, projData, skillData, expData, msgData, statusData] = await Promise.all([
+      const [profData, galData, projData, skillData, expData, msgData, statusData, testData, noteData, analyticsData] = await Promise.all([
         fetchProfile(),
         fetchGallery(),
         fetchProjects(),
         fetchSkills(),
         fetchExperience(),
         fetchContactMessages(),
-        fetchServerStatus()
+        fetchServerStatus(),
+        fetchTestimonials().catch(() => []),
+        fetchAdminNotes().catch(() => []),
+        fetchAnalyticsSummary().catch(() => ({ totals: {}, entries: [] }))
       ]);
 
       if (profData && Object.keys(profData).length > 0) {
@@ -201,6 +221,9 @@ export const AdminDashboard = ({ refreshData }) => {
       setExperiences(expData || []);
       setMessages(msgData || []);
       setDbStatus(statusData.database);
+      setTestimonials(testData || []);
+      setNotes(noteData || []);
+      setAnalytics(analyticsData || { totals: {}, entries: [] });
     } catch (err) {
       console.error('Error loading admin data:', err);
     } finally {
@@ -389,7 +412,8 @@ export const AdminDashboard = ({ refreshData }) => {
       setEditingProject(null);
       setProjectForm({
         title: '', description: '', longDescription: '', category: 'Full-Stack',
-        image: '', techStack: 'React, Node.js, MongoDB', githubUrl: '', liveUrl: '', featured: false
+        image: '', techStack: 'React, Node.js, MongoDB', githubUrl: '', liveUrl: '', featured: false,
+        problem: '', architecture: '', impact: ''
       });
       loadAllData();
     } catch (err) {
@@ -408,7 +432,10 @@ export const AdminDashboard = ({ refreshData }) => {
       techStack: Array.isArray(p.techStack) ? p.techStack.join(', ') : p.techStack,
       githubUrl: p.githubUrl || '',
       liveUrl: p.liveUrl || '',
-      featured: p.featured || false
+      featured: p.featured || false,
+      problem: p.problem || '',
+      architecture: p.architecture || '',
+      impact: p.impact || ''
     });
   };
 
@@ -418,6 +445,111 @@ export const AdminDashboard = ({ refreshData }) => {
       invalidateAllCache();
       if (typeof refreshData === 'function') refreshData();
       notify('Project deleted!');
+      loadAllData();
+    }
+  };
+
+  // --- Testimonial Handlers ---
+  const handleSaveTestimonial = async (e) => {
+    e.preventDefault();
+    if (!testimonialForm.name?.trim() || !testimonialForm.quote?.trim()) {
+      alert('Client Name and Quote are required.');
+      return;
+    }
+    try {
+      const payload = {
+        ...testimonialForm,
+        rating: Number(testimonialForm.rating) || 5
+      };
+      if (editingTestimonial) {
+        await updateTestimonialApi(editingTestimonial._id, payload);
+        notify('Testimonial updated!');
+      } else {
+        await addTestimonialApi(payload);
+        notify('Testimonial added!');
+      }
+      invalidateAllCache();
+      if (typeof refreshData === 'function') refreshData();
+      setEditingTestimonial(null);
+      setTestimonialForm({ name: '', role: '', company: '', projectTitle: '', quote: '', rating: 5, featured: true });
+      loadAllData();
+    } catch (err) {
+      alert(err.error || 'Failed to save testimonial');
+    }
+  };
+
+  const handleEditTestimonialClick = (t) => {
+    setEditingTestimonial(t);
+    setTestimonialForm({
+      name: t.name || '',
+      role: t.role || '',
+      company: t.company || '',
+      projectTitle: t.projectTitle || '',
+      quote: t.quote || '',
+      rating: t.rating || 5,
+      featured: t.featured !== false
+    });
+  };
+
+  const handleDeleteTestimonial = async (id) => {
+    if (confirm('Delete this testimonial?')) {
+      await deleteTestimonialApi(id);
+      invalidateAllCache();
+      if (typeof refreshData === 'function') refreshData();
+      notify('Testimonial deleted!');
+      loadAllData();
+    }
+  };
+
+  // --- Note (Blog) Handlers ---
+  const handleSaveNote = async (e) => {
+    e.preventDefault();
+    if (!noteForm.title?.trim() || !noteForm.content?.trim()) {
+      alert('Title and Content are required.');
+      return;
+    }
+    try {
+      const payload = {
+        ...noteForm,
+        tags: typeof noteForm.tags === 'string'
+          ? noteForm.tags.split(',').map((t) => t.trim()).filter(Boolean)
+          : noteForm.tags
+      };
+      if (editingNote) {
+        await updateNoteApi(editingNote._id, payload);
+        notify('Engineering note updated!');
+      } else {
+        await addNoteApi(payload);
+        notify('Engineering note published!');
+      }
+      invalidateAllCache();
+      setEditingNote(null);
+      setNoteForm({ title: '', slug: '', category: 'Architecture', summary: '', content: '', readTime: '4 min read', tags: 'React, MERN', published: true });
+      loadAllData();
+    } catch (err) {
+      alert(err.error || 'Failed to save note');
+    }
+  };
+
+  const handleEditNoteClick = (n) => {
+    setEditingNote(n);
+    setNoteForm({
+      title: n.title || '',
+      slug: n.slug || '',
+      category: n.category || 'Architecture',
+      summary: n.summary || '',
+      content: n.content || '',
+      readTime: n.readTime || '4 min read',
+      tags: Array.isArray(n.tags) ? n.tags.join(', ') : (n.tags || ''),
+      published: n.published !== false
+    });
+  };
+
+  const handleDeleteNote = async (id) => {
+    if (confirm('Delete this note?')) {
+      await deleteNoteApi(id);
+      invalidateAllCache();
+      notify('Note deleted!');
       loadAllData();
     }
   };
@@ -707,6 +839,36 @@ export const AdminDashboard = ({ refreshData }) => {
             }`}
           >
             Messages ({messages.length})
+          </button>
+          <button
+            onClick={() => { setActiveTab('testimonials'); setEditingTestimonial(null); }}
+            className={`py-3 px-4 md:px-5 text-xs md:text-sm font-mono font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'testimonials'
+                ? 'border-[#15D8B3] text-[#15D8B3]'
+                : 'border-transparent text-[#F8FAFC]/70 hover:text-white'
+            }`}
+          >
+            Testimonials ({testimonials.length})
+          </button>
+          <button
+            onClick={() => { setActiveTab('notes'); setEditingNote(null); }}
+            className={`py-3 px-4 md:px-5 text-xs md:text-sm font-mono font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'notes'
+                ? 'border-[#15D8B3] text-[#15D8B3]'
+                : 'border-transparent text-[#F8FAFC]/70 hover:text-white'
+            }`}
+          >
+            Notes ({notes.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('analytics')}
+            className={`py-3 px-4 md:px-5 text-xs md:text-sm font-mono font-bold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === 'analytics'
+                ? 'border-[#15D8B3] text-[#15D8B3]'
+                : 'border-transparent text-[#F8FAFC]/70 hover:text-white'
+            }`}
+          >
+            Analytics
           </button>
           <button
             onClick={() => { setActiveTab('security'); setPasswordStatus({ type: '', msg: '' }); setPasswordErrors({}); }}
@@ -1376,6 +1538,39 @@ export const AdminDashboard = ({ refreshData }) => {
                   ></textarea>
                 </div>
 
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Problem Solved (Case Study)</label>
+                  <textarea
+                    rows={2}
+                    value={projectForm.problem || ''}
+                    onChange={(e) => setProjectForm({ ...projectForm, problem: e.target.value })}
+                    className="input-field resize-none text-xs"
+                    placeholder="What real bottleneck or user problem did this project solve?"
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Architecture & Approach</label>
+                  <textarea
+                    rows={2}
+                    value={projectForm.architecture || ''}
+                    onChange={(e) => setProjectForm({ ...projectForm, architecture: e.target.value })}
+                    className="input-field resize-none text-xs"
+                    placeholder="Key engineering design, API architecture, caching, or DB model choices..."
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Outcome & Impact</label>
+                  <textarea
+                    rows={2}
+                    value={projectForm.impact || ''}
+                    onChange={(e) => setProjectForm({ ...projectForm, impact: e.target.value })}
+                    className="input-field resize-none text-xs"
+                    placeholder="Measurable result, deployment outcome, or performance gain..."
+                  ></textarea>
+                </div>
+
                 <button type="submit" className="w-full py-3 rounded-lg bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all cursor-pointer border-none shadow-md shadow-[#15D8B3]/20">
                   {editingProject ? 'Update Project' : 'Save Project to Database'}
                 </button>
@@ -1989,6 +2184,304 @@ export const AdminDashboard = ({ refreshData }) => {
                 </button>
               </div>
             </form>
+          </div>
+        )}
+
+        {/* --- TAB: TESTIMONIALS --- */}
+        {activeTab === 'testimonials' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form onSubmit={handleSaveTestimonial} className="lg:col-span-5 glass-card p-6 border-[#49A4BB]/30 space-y-4 bg-[#050508]">
+              <h3 className="text-lg font-bold text-white border-b border-[#49A4BB]/20 pb-2">
+                {editingTestimonial ? 'Edit Testimonial' : 'Add Verified Client Testimonial'}
+              </h3>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Client / Collaborator Name *</label>
+                <input
+                  type="text" required
+                  value={testimonialForm.name}
+                  onChange={(e) => setTestimonialForm({ ...testimonialForm, name: e.target.value })}
+                  className="input-field"
+                  placeholder="e.g. Rasik M. Baraiya"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Role</label>
+                  <input
+                    type="text"
+                    value={testimonialForm.role}
+                    onChange={(e) => setTestimonialForm({ ...testimonialForm, role: e.target.value })}
+                    className="input-field"
+                    placeholder="LIC Advisor"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Company / Org</label>
+                  <input
+                    type="text"
+                    value={testimonialForm.company}
+                    onChange={(e) => setTestimonialForm({ ...testimonialForm, company: e.target.value })}
+                    className="input-field"
+                    placeholder="RMB Insurance & Career"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Related Project</label>
+                <input
+                  type="text"
+                  value={testimonialForm.projectTitle}
+                  onChange={(e) => setTestimonialForm({ ...testimonialForm, projectTitle: e.target.value })}
+                  className="input-field"
+                  placeholder="rmbinsurancecareer.com"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Testimonial Quote *</label>
+                <textarea
+                  required rows={4}
+                  value={testimonialForm.quote}
+                  onChange={(e) => setTestimonialForm({ ...testimonialForm, quote: e.target.value })}
+                  className="input-field resize-none text-xs"
+                  placeholder="Exact verified feedback from the client..."
+                ></textarea>
+              </div>
+              <div className="flex items-center gap-3">
+                <button type="submit" className="flex-1 py-3 rounded-lg bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all cursor-pointer border-none">
+                  {editingTestimonial ? 'Update Testimonial' : 'Save Testimonial'}
+                </button>
+                {editingTestimonial && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingTestimonial(null);
+                      setTestimonialForm({ name: '', role: '', company: '', projectTitle: '', quote: '', rating: 5, featured: true });
+                    }}
+                    className="px-4 py-3 rounded-lg bg-[#171c28] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="lg:col-span-7 space-y-3">
+              <h3 className="text-base font-bold text-white border-b border-[#49A4BB]/20 pb-2">
+                Published Testimonials ({testimonials.length})
+              </h3>
+              {testimonials.length === 0 ? (
+                <div className="p-6 rounded-xl bg-[#050508] border border-[#49A4BB]/20 text-xs font-mono text-[#F8FAFC]/60">
+                  No testimonials in MongoDB yet. Add a verified client quote on the left to show the Client Feedback section on the Home page.
+                </div>
+              ) : (
+                testimonials.map((t) => (
+                  <div key={t._id} className="p-4 rounded-xl bg-[#050508] border border-[#49A4BB]/30 flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="text-sm font-bold text-white">{t.name}</div>
+                      <div className="text-xs font-mono text-[#15D8B3]">{t.role}{t.company ? ` — ${t.company}` : ''}</div>
+                      <p className="text-xs text-[#F8FAFC]/80 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button onClick={() => handleEditTestimonialClick(t)} className="px-3 py-1.5 rounded-lg bg-[#15D8B3]/10 border border-[#15D8B3]/40 text-[#15D8B3] text-xs font-mono font-bold cursor-pointer">
+                        Edit
+                      </button>
+                      <button onClick={() => handleDeleteTestimonial(t._id)} className="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono font-bold cursor-pointer">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* --- TAB: ENGINEERING NOTES --- */}
+        {activeTab === 'notes' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form onSubmit={handleSaveNote} className="lg:col-span-5 glass-card p-6 border-[#49A4BB]/30 space-y-4 bg-[#050508]">
+              <h3 className="text-lg font-bold text-white border-b border-[#49A4BB]/20 pb-2">
+                {editingNote ? 'Edit Engineering Note' : 'Publish Engineering Note'}
+              </h3>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Article Title *</label>
+                <input
+                  type="text" required
+                  value={noteForm.title}
+                  onChange={(e) => setNoteForm({ ...noteForm, title: e.target.value })}
+                  className="input-field"
+                  placeholder="How I Built & Deployed..."
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Category</label>
+                  <select
+                    value={noteForm.category}
+                    onChange={(e) => setNoteForm({ ...noteForm, category: e.target.value })}
+                    className="input-field"
+                  >
+                    <option value="Architecture">Architecture</option>
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend">Backend</option>
+                    <option value="SEO & Freelance">SEO & Freelance</option>
+                    <option value="DSA & Interviews">DSA & Interviews</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Read Time</label>
+                  <input
+                    type="text"
+                    value={noteForm.readTime}
+                    onChange={(e) => setNoteForm({ ...noteForm, readTime: e.target.value })}
+                    className="input-field"
+                    placeholder="4 min read"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Tags (comma separated)</label>
+                <input
+                  type="text"
+                  value={noteForm.tags}
+                  onChange={(e) => setNoteForm({ ...noteForm, tags: e.target.value })}
+                  className="input-field"
+                  placeholder="React, Node.js, SEO"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Summary</label>
+                <textarea
+                  rows={2}
+                  value={noteForm.summary}
+                  onChange={(e) => setNoteForm({ ...noteForm, summary: e.target.value })}
+                  className="input-field resize-none text-xs"
+                  placeholder="Short preview summary for card list..."
+                ></textarea>
+              </div>
+              <div>
+                <label className="text-xs font-mono text-[#F8FAFC]/80 block mb-1">Full Article Content *</label>
+                <textarea
+                  required rows={6}
+                  value={noteForm.content}
+                  onChange={(e) => setNoteForm({ ...noteForm, content: e.target.value })}
+                  className="input-field resize-y text-xs"
+                  placeholder="Use blank lines between paragraphs..."
+                ></textarea>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={noteForm.published}
+                  onChange={(e) => setNoteForm({ ...noteForm, published: e.target.checked })}
+                />
+                <span>Published publicly on /notes</span>
+              </label>
+              <div className="flex items-center gap-3">
+                <button type="submit" className="flex-1 py-3 rounded-lg bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all cursor-pointer border-none">
+                  {editingNote ? 'Update Note' : 'Publish Note'}
+                </button>
+                {editingNote && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingNote(null);
+                      setNoteForm({ title: '', slug: '', category: 'Architecture', summary: '', content: '', readTime: '4 min read', tags: 'React, MERN', published: true });
+                    }}
+                    className="px-4 py-3 rounded-lg bg-[#171c28] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="lg:col-span-7 space-y-3">
+              <h3 className="text-base font-bold text-white border-b border-[#49A4BB]/20 pb-2">
+                Engineering Notes ({notes.length})
+              </h3>
+              {notes.length === 0 ? (
+                <div className="p-6 rounded-xl bg-[#050508] border border-[#49A4BB]/20 text-xs font-mono text-[#F8FAFC]/60">
+                  No custom notes saved in MongoDB yet (public /notes currently shows the 3 built-in starter notes). Add a note on the left to override or expand them.
+                </div>
+              ) : (
+                notes.map((n) => (
+                  <div key={n._id} className="p-4 rounded-xl bg-[#050508] border border-[#49A4BB]/30 flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[11px] font-mono font-semibold text-[#15D8B3] uppercase">{n.category}</span>
+                        <span className="text-[11px] font-mono text-[#F8FAFC]/50">{n.published ? 'Published' : 'Draft'}</span>
+                      </div>
+                      <h4 className="font-bold text-white text-sm">{n.title}</h4>
+                      <p className="text-xs text-[#F8FAFC]/70 line-clamp-2">{n.summary || n.content}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button onClick={() => handleEditNoteClick(n)} className="px-3 py-1.5 rounded-lg bg-[#15D8B3]/10 border border-[#15D8B3]/40 text-[#15D8B3] text-xs font-mono font-bold cursor-pointer">
+                        Edit
+                      </button>
+                      <button onClick={() => handleDeleteNote(n._id)} className="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-mono font-bold cursor-pointer">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* --- TAB: LIGHTWEIGHT ANALYTICS --- */}
+        {activeTab === 'analytics' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between border-b border-[#49A4BB]/20 pb-3">
+              <div>
+                <h3 className="text-lg font-bold text-white">Privacy-Friendly Portfolio Analytics</h3>
+                <p className="text-xs font-mono text-[#F8FAFC]/65">Cookie-free event counters stored in MongoDB</p>
+              </div>
+              <button
+                type="button"
+                onClick={loadAllData}
+                className="px-4 py-2 rounded-lg bg-[#171c28] text-white text-xs font-mono font-bold hover:bg-[#22293a] cursor-pointer"
+              >
+                Refresh Stats
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              {[
+                { key: 'page_view', label: 'Page Views' },
+                { key: 'project_click', label: 'Project Opens' },
+                { key: 'quote_estimate', label: 'Quote Estimates' },
+                { key: 'whatsapp_click', label: 'WhatsApp Clicks' },
+                { key: 'resume_download', label: 'Resume Opens' }
+              ].map((metric) => (
+                <div key={metric.key} className="p-4 rounded-xl bg-[#050508] border border-[#49A4BB]/30 space-y-1">
+                  <div className="text-[11px] font-mono text-[#15D8B3] uppercase">{metric.label}</div>
+                  <div className="text-2xl font-bold font-mono text-white">
+                    {(analytics.totals && analytics.totals[metric.key]) || 0}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-xl bg-[#050508] border border-[#49A4BB]/30 p-5 space-y-3">
+              <h4 className="text-sm font-bold text-white">Event Breakdown</h4>
+              {(!analytics.entries || analytics.entries.length === 0) ? (
+                <p className="text-xs font-mono text-[#F8FAFC]/60">No events recorded yet.</p>
+              ) : (
+                <div className="divide-y divide-white/[0.06] max-h-96 overflow-y-auto">
+                  {analytics.entries.map((entry, idx) => (
+                    <div key={entry._id || entry.key || idx} className="py-2.5 flex items-center justify-between gap-4 text-xs font-mono">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-[#15D8B3] uppercase shrink-0">{entry.category}</span>
+                        <span className="text-[#F8FAFC]/85 truncate">{entry.label}</span>
+                      </div>
+                      <span className="text-white font-bold shrink-0">{entry.count}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

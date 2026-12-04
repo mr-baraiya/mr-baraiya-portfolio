@@ -61,7 +61,13 @@ const CachedImage = ({
     externalOnError?.(e);
   };
 
-  const effectiveSrc = error && fallback ? fallback : src;
+  const effectiveSrc = (!src || error) && fallback ? fallback : src;
+
+  useEffect(() => {
+    if (!effectiveSrc) {
+      setLoaded(true);
+    }
+  }, [effectiveSrc]);
 
   return (
     <div ref={containerRef} className="relative w-full h-full flex items-center justify-center overflow-hidden">

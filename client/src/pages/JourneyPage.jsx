@@ -12,7 +12,9 @@ import {
   CheckCircle2 
 } from 'lucide-react';
 
-export const JourneyPage = ({ experiences = [] }) => {
+import { SkeletonGrid, SkeletonTimelineItem } from '../components/SkeletonLoader';
+
+export const JourneyPage = ({ experiences = [], loading = false, onRetry }) => {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
 
   const categories = [
@@ -41,8 +43,8 @@ export const JourneyPage = ({ experiences = [] }) => {
             </p>
           </div>
 
-          {/* Desktop Filter Tabs — All Filled */}
-          <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {/* Desktop Filter Tabs — Wrapped cleanly with zero clipping */}
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat.key}
@@ -75,6 +77,27 @@ export const JourneyPage = ({ experiences = [] }) => {
         </div>
 
         {/* Timeline Container */}
+        {dbExperiences.length === 0 && loading ? (
+          <div className="max-w-4xl mx-auto">
+            <SkeletonGrid count={3} Component={SkeletonTimelineItem} gridClassName="space-y-6" />
+          </div>
+        ) : filteredEntries.length === 0 ? (
+          <div className="max-w-2xl mx-auto rounded-2xl bg-[#0c0e16] p-10 text-center space-y-4">
+            <p className="text-sm text-[#F8FAFC]/75">
+              {dbExperiences.length === 0
+                ? 'Unable to load journey entries right now. Please try again shortly.'
+                : 'No entries found for the selected filter.'}
+            </p>
+            {dbExperiences.length === 0 && onRetry && (
+              <button
+                onClick={onRetry}
+                className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-bold hover:bg-[#12be9d] transition-colors cursor-pointer"
+              >
+                Retry Loading Journey
+              </button>
+            )}
+          </div>
+        ) : (
         <div className="max-w-4xl mx-auto relative pl-6 md:pl-8 space-y-10 before:absolute before:left-2 md:before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#15D8B3]">
           {filteredEntries.map((item, index) => {
             const isEducation = (item.type || '').toLowerCase() === 'education';
@@ -154,6 +177,7 @@ export const JourneyPage = ({ experiences = [] }) => {
             );
           })}
         </div>
+        )}
 
       </div>
     </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
@@ -14,6 +14,8 @@ const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const OpenSourcePRsPage = lazy(() => import('./pages/OpenSourcePRsPage'));
 const ApiDocsPage = lazy(() => import('./pages/ApiDocsPage'));
+const NotesPage = lazy(() => import('./pages/NotesPage'));
+const FloatingWhatsApp = lazy(() => import('./components/FloatingWhatsApp'));
 
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminForgotPassword = lazy(() => import('./pages/AdminForgotPassword'));
@@ -27,7 +29,8 @@ import {
   fetchProjects,
   fetchSkills,
   fetchExperience,
-  fetchServerStatus
+  fetchTestimonials,
+  trackEventApi
 } from './api/apiService';
 
 import {
@@ -100,6 +103,16 @@ const ROUTE_SEO = {
     description:
       'Live Express.js and MongoDB Atlas REST API health monitor and endpoint documentation for Vishal Baraiya Portfolio.'
   },
+  '/notes': {
+    title: 'Engineering Notes & Tech Guides | Vishal Baraiya',
+    description:
+      'Practical engineering notes on Webpack open source contributions, custom domains with Cloudflare & Vercel, and full-stack development.'
+  },
+  '/blog': {
+    title: 'Engineering Notes & Tech Guides | Vishal Baraiya',
+    description:
+      'Practical engineering notes on Webpack open source contributions, custom domains with Cloudflare & Vercel, and full-stack development.'
+  },
   '/contact': {
     title: 'Hire Freelance Web Developer in Botad & Rajkot | Contact Vishal Baraiya',
     description:
@@ -114,6 +127,8 @@ const ScrollToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
     if (pathname.startsWith('/admin')) return;
+
+    trackEventApi('page_view', pathname);
 
     const seo = ROUTE_SEO[pathname] || ROUTE_SEO['/'];
     document.title = seo.title;
@@ -157,11 +172,13 @@ export function App() {
   const [projects, setProjects]         = useState(() => getCached(CACHE_KEYS.PROJECTS)  || []);
   const [skills, setSkills]             = useState(() => getCached(CACHE_KEYS.SKILLS)    || []);
   const [experiences, setExperiences]   = useState(() => getCached(CACHE_KEYS.EXPERIENCE)|| []);
-  const [dbStatus, setDbStatus]         = useState({ isConnected: false });
+  const [testimonials, setTestimonials] = useState([]);
 
+  const cachedProfile = getCached(CACHE_KEYS.PROFILE);
+  const cachedProjects = getCached(CACHE_KEYS.PROJECTS);
   const hasAnyCached =
-    getCached(CACHE_KEYS.PROFILE) !== null ||
-    getCached(CACHE_KEYS.PROJECTS) !== null;
+    (cachedProfile && Object.keys(cachedProfile).length > 0) ||
+    (Array.isArray(cachedProjects) && cachedProjects.length > 0);
 
   const [initialLoading, setInitialLoading] = useState(!hasAnyCached);
   // `refreshing` — true during background API fetch (shows the slim LoadingBar)
@@ -174,13 +191,13 @@ export function App() {
     setRefreshing(true);
 
     try {
-      const [profData, galData, projData, skillData, expData, statusData] = await Promise.all([
+      const [profData, galData, projData, skillData, expData, testData] = await Promise.all([
         fetchProfile(),
         fetchGallery(),
         fetchProjects(),
         fetchSkills(),
         fetchExperience(),
-        fetchServerStatus(),
+        fetchTestimonials(),
       ]);
 
       const profile_    = profData   || {};
@@ -188,20 +205,29 @@ export function App() {
       const projects_   = projData   || [];
       const skills_     = skillData  || [];
       const experience_ = expData    || [];
+      const testimonials_ = Array.isArray(testData) ? testData : [];
+      setTestimonials(testimonials_);
 
-      setProfile(profile_);
-      setGalleryItems(gallery_);
-      setProjects(projects_);
-      setSkills(skills_);
-      setExperiences(experience_);
-      setDbStatus(statusData?.database || { isConnected: false });
-
-      // Persist fresh data to cache (5-minute TTL)
-      setCached(CACHE_KEYS.PROFILE,    profile_);
-      setCached(CACHE_KEYS.GALLERY,    gallery_);
-      setCached(CACHE_KEYS.PROJECTS,   projects_);
-      setCached(CACHE_KEYS.SKILLS,     skills_);
-      setCached(CACHE_KEYS.EXPERIENCE, experience_);
+      if (Object.keys(profile_).length > 0) {
+        setProfile(profile_);
+        setCached(CACHE_KEYS.PROFILE, profile_);
+      }
+      if (gallery_.length > 0) {
+        setGalleryItems(gallery_);
+        setCached(CACHE_KEYS.GALLERY, gallery_);
+      }
+      if (projects_.length > 0) {
+        setProjects(projects_);
+        setCached(CACHE_KEYS.PROJECTS, projects_);
+      }
+      if (skills_.length > 0) {
+        setSkills(skills_);
+        setCached(CACHE_KEYS.SKILLS, skills_);
+      }
+      if (experience_.length > 0) {
+        setExperiences(experience_);
+        setCached(CACHE_KEYS.EXPERIENCE, experience_);
+      }
     } catch (err) {
       console.error('[App] Error loading portfolio data:', err);
     } finally {
@@ -232,7 +258,7 @@ export function App() {
               path="/*"
               element={
                 <>
-                  <Navbar dbStatus={dbStatus} />
+                  <Navbar />
                   <main className="flex-grow">
                     <Suspense fallback={<div className="min-h-[60vh]" />}>
                       <Routes>
@@ -244,6 +270,7 @@ export function App() {
                               projects={projects}
                               skills={skills}
                               experiences={experiences}
+                              testimonials={testimonials}
                               loading={initialLoading}
                               onRetry={loadData}
                             />
@@ -252,22 +279,53 @@ export function App() {
                         <Route path="/about" element={<AboutPage profile={profile} />} />
                         <Route path="/skills" element={<SkillsPage skills={skills} loading={initialLoading} onRetry={loadData} />} />
                         <Route path="/projects" element={<ProjectsPage projects={projects} loading={initialLoading} onRetry={loadData} />} />
-                        <Route path="/journey" element={<JourneyPage experiences={experiences} />} />
-                        <Route path="/experience" element={<JourneyPage experiences={experiences} />} />
+                        <Route path="/journey" element={<JourneyPage experiences={experiences} loading={initialLoading} onRetry={loadData} />} />
+                        <Route path="/experience" element={<JourneyPage experiences={experiences} loading={initialLoading} onRetry={loadData} />} />
                         <Route path="/achievements" element={<AchievementsPage galleryItems={galleryItems} />} />
                         <Route path="/gallery" element={<GalleryPage galleryItems={galleryItems} loading={initialLoading} onRetry={loadData} />} />
                         <Route path="/open-source" element={<OpenSourcePRsPage />} />
                         <Route path="/pull-requests" element={<OpenSourcePRsPage />} />
                         <Route path="/api-docs" element={<ApiDocsPage />} />
                         <Route path="/api-info" element={<ApiDocsPage />} />
+                        <Route path="/notes" element={<NotesPage />} />
+                        <Route path="/blog" element={<NotesPage />} />
                         <Route
                           path="/contact"
                           element={<ContactPage profile={profile} loadData={refreshData} />}
                         />
+                        <Route
+                          path="*"
+                          element={
+                            <div className="min-h-[70vh] flex items-center justify-center px-6 py-28 text-center">
+                              <div className="max-w-md w-full rounded-2xl bg-[#0c0e16] p-8 space-y-4">
+                                <span className="text-xs font-mono font-bold text-[#15D8B3] uppercase tracking-wider">
+                                  404 · Page Not Found
+                                </span>
+                                <h1 className="text-2xl font-extrabold text-white">
+                                  This page doesn&apos;t exist
+                                </h1>
+                                <p className="text-xs sm:text-sm text-[#F8FAFC]/70">
+                                  The URL you visited may have moved or has a typo.
+                                </p>
+                                <div className="pt-2">
+                                  <Link
+                                    to="/"
+                                    className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-bold hover:bg-[#12be9d] transition-colors no-underline"
+                                  >
+                                    Back to Home
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        />
                       </Routes>
                     </Suspense>
                   </main>
-                  <Footer profile={profile} dbStatus={dbStatus} />
+                  <Footer profile={profile} />
+                  <Suspense fallback={null}>
+                    <FloatingWhatsApp whatsappUrl={profile?.whatsappUrl || profile?.whatsapp} />
+                  </Suspense>
                 </>
               }
             />

@@ -151,24 +151,24 @@ export const Skills = ({ skills = [], loading = false, onRetry }) => {
       <div className="container-fluid">
 
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 border-b border-[#49A4BB]/20 pb-8">
-          <div className="space-y-2 shrink-0">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#15D8B3]">
+        <div className="flex flex-col gap-6 mb-10 border-b border-white/[0.08] pb-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
               <Cpu className="w-3.5 h-3.5 text-[#15D8B3]" />
               <span>Technical Skills</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
-              Skills & Expertise
+              Skills &amp; Expertise
             </h2>
           </div>
 
-          {/* Desktop Category Filter Tabs — All Filled */}
-          <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 min-w-0 max-w-full justify-start md:justify-end">
+          {/* Desktop Category Filter Tabs — Wrapped cleanly with zero clipping */}
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveTab(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer shrink-0 ${activeTab === cat
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer ${activeTab === cat
                     ? 'bg-[#15D8B3] text-[#050508] font-bold'
                     : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                   }`}

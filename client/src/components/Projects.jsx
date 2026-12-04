@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ExternalLink, Github, Eye, X, Layers, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { SkeletonGrid, SkeletonProjectCard } from './SkeletonLoader';
 import CachedImage from './CachedImage';
+import { trackEventApi } from '../api/apiService';
 
 const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="%230c0d14"/><rect x="30" y="30" width="740" height="440" rx="16" fill="%23050508" stroke="%2315D8B3" stroke-width="2" stroke-opacity="0.3"/><text x="400" y="230" fill="%2315D8B3" font-family="monospace" font-size="28" font-weight="bold" text-anchor="middle">&lt;Vishal Baraiya /&gt;</text><text x="400" y="280" fill="%23F8FAFC" font-family="sans-serif" font-size="16" fill-opacity="0.7" text-anchor="middle">Software Engineering Project Showcase</text></svg>';
 
@@ -47,8 +48,8 @@ export const Projects = ({ projects = [], loading = false, onRetry }) => {
             </p>
           </div>
 
-          {/* Desktop Filter Tabs — All Filled */}
-          <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {/* Desktop Filter Tabs — Wrapped cleanly with zero clipping */}
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -110,7 +111,10 @@ export const Projects = ({ projects = [], loading = false, onRetry }) => {
               return (
               <div
                 key={project._id}
-                onClick={() => setActiveModalProject(project)}
+                onClick={() => {
+                  trackEventApi('project_click', project.title || project._id);
+                  setActiveModalProject(project);
+                }}
                 className="group bg-[#0c0e16] rounded-2xl overflow-hidden flex flex-col hover:bg-[#10131e] transition-all duration-200 cursor-pointer justify-between p-4 sm:p-5 space-y-4"
               >
                 {/* Image Preview */}
@@ -226,6 +230,29 @@ export const Projects = ({ projects = [], loading = false, onRetry }) => {
               <p className="text-xs sm:text-sm text-[#F8FAFC]/80 font-normal leading-relaxed">
                 {activeModalProject.longDescription || activeModalProject.description}
               </p>
+
+              {(activeModalProject.problem || activeModalProject.architecture || activeModalProject.impact) && (
+                <div className="grid grid-cols-1 gap-3 pt-1">
+                  {activeModalProject.problem && (
+                    <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                      <h4 className="text-[11px] font-mono text-[#15D8B3] uppercase tracking-wider font-semibold">Problem</h4>
+                      <p className="text-xs sm:text-sm text-[#F8FAFC]/80 leading-relaxed">{activeModalProject.problem}</p>
+                    </div>
+                  )}
+                  {activeModalProject.architecture && (
+                    <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                      <h4 className="text-[11px] font-mono text-[#15D8B3] uppercase tracking-wider font-semibold">Architecture & Approach</h4>
+                      <p className="text-xs sm:text-sm text-[#F8FAFC]/80 leading-relaxed">{activeModalProject.architecture}</p>
+                    </div>
+                  )}
+                  {activeModalProject.impact && (
+                    <div className="p-3.5 rounded-xl bg-[#121622] space-y-1">
+                      <h4 className="text-[11px] font-mono text-[#15D8B3] uppercase tracking-wider font-semibold">Outcome & Impact</h4>
+                      <p className="text-xs sm:text-sm text-[#F8FAFC]/80 leading-relaxed">{activeModalProject.impact}</p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {activeModalProject.highlights && activeModalProject.highlights.length > 0 && (
                 <div className="space-y-2 pt-1">

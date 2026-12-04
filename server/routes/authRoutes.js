@@ -185,6 +185,10 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Password must be at least 6 characters long' });
     }
 
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ success: false, error: 'MongoDB database connection unavailable' });
+    }
+
     // Hash token to match database
     const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
 
@@ -256,6 +260,10 @@ router.put('/change-password', protectAdmin, async (req, res) => {
 
     if (mongoose.connection.readyState !== 1) {
       return res.status(503).json({ success: false, error: 'MongoDB database connection unavailable.' });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.user?.id)) {
+      return res.status(400).json({ success: false, error: 'Password cannot be changed while signed in with a fallback session.' });
     }
 
     const user = await User.findById(req.user.id);

@@ -1,5 +1,13 @@
 import nodemailer from 'nodemailer';
 
+const escapeHtml = (val) =>
+  String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const createTransporter = () => {
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -85,31 +93,37 @@ export const sendContactNotificationEmail = async ({ name, email, inquiryType, s
     const transporter = createTransporter();
     const adminEmail = process.env.ADMIN_ALERT_EMAIL || process.env.SMTP_FROM;
 
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeCategory = escapeHtml(inquiryType || 'General');
+    const safeSubject = escapeHtml(subject);
+    const safeMessage = escapeHtml(message);
+
     const bodyHtml = `
       <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
         <span style="font-size: 11px; color: #0d9488; text-transform: uppercase; font-weight: 700; font-family: monospace; letter-spacing: 0.5px;">From Sender</span>
-        <p style="margin: 4px 0 0 0; font-size: 15px; font-weight: 700; color: #0f172a;">${name} &lt;${email}&gt;</p>
+        <p style="margin: 4px 0 0 0; font-size: 15px; font-weight: 700; color: #0f172a;">${safeName} &lt;${safeEmail}&gt;</p>
       </div>
 
       <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
         <span style="font-size: 11px; color: #0d9488; text-transform: uppercase; font-weight: 700; font-family: monospace; letter-spacing: 0.5px;">Inquiry Category</span>
         <div style="margin-top: 4px;">
-          <span style="font-size: 12px; font-weight: 700; color: #0d9488; background-color: #ccfbf1; padding: 4px 12px; border-radius: 20px; display: inline-block; font-family: monospace;">${inquiryType || 'General'}</span>
+          <span style="font-size: 12px; font-weight: 700; color: #0d9488; background-color: #ccfbf1; padding: 4px 12px; border-radius: 20px; display: inline-block; font-family: monospace;">${safeCategory}</span>
         </div>
       </div>
 
       <div style="margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9;">
         <span style="font-size: 11px; color: #0d9488; text-transform: uppercase; font-weight: 700; font-family: monospace; letter-spacing: 0.5px;">Subject</span>
-        <p style="margin: 4px 0 0 0; font-size: 14px; font-weight: 700; color: #0f172a;">${subject}</p>
+        <p style="margin: 4px 0 0 0; font-size: 14px; font-weight: 700; color: #0f172a;">${safeSubject}</p>
       </div>
 
       <div style="margin-top: 20px;">
         <span style="font-size: 11px; color: #0d9488; text-transform: uppercase; font-weight: 700; font-family: monospace; letter-spacing: 0.5px;">Message Text</span>
-        <div style="margin-top: 8px; padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; line-height: 1.6; color: #1e293b; white-space: pre-wrap;">${message}</div>
+        <div style="margin-top: 8px; padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; line-height: 1.6; color: #1e293b; white-space: pre-wrap;">${safeMessage}</div>
       </div>
 
       <div style="text-align: center; margin-top: 28px;">
-        <a href="mailto:${email}" style="background-color: #0d9488; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; font-family: monospace; display: inline-block; box-shadow: 0 2px 4px rgba(13, 148, 136, 0.2);">Reply to ${name}</a>
+        <a href="mailto:${safeEmail}" style="background-color: #0d9488; color: #ffffff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; font-family: monospace; display: inline-block; box-shadow: 0 2px 4px rgba(13, 148, 136, 0.2);">Reply to ${safeName}</a>
       </div>
     `;
 
@@ -138,13 +152,17 @@ export const sendContactReplyEmail = async ({ to, senderName, originalSubject, r
   try {
     const transporter = createTransporter();
 
+    const safeSender = escapeHtml(senderName || 'Valued Visitor');
+    const safeOrigSubject = escapeHtml(originalSubject || 'your inquiry');
+    const safeReply = escapeHtml(replyMessage);
+
     const bodyHtml = `
-      <p style="margin-top: 0; font-size: 15px; color: #0f172a;">Hello <strong>${senderName || 'Valued Visitor'}</strong>,</p>
-      <p style="font-size: 14px; color: #334155; line-height: 1.6;">Thank you for reaching out via <strong>Mr. Baraiya Portfolio</strong> regarding "<em>${originalSubject || 'your inquiry'}</em>".</p>
+      <p style="margin-top: 0; font-size: 15px; color: #0f172a;">Hello <strong>${safeSender}</strong>,</p>
+      <p style="font-size: 14px; color: #334155; line-height: 1.6;">Thank you for reaching out via <strong>Mr. Baraiya Portfolio</strong> regarding "<em>${safeOrigSubject}</em>".</p>
       
       <div style="margin-top: 20px; padding: 20px; background-color: #f8fafc; border-radius: 10px; border-left: 4px solid #0d9488; border: 1px solid #e2e8f0;">
         <span style="font-size: 11px; color: #0d9488; text-transform: uppercase; font-weight: 700; font-family: monospace; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Response from Vishal Baraiya</span>
-        <div style="font-size: 14px; line-height: 1.7; color: #1e293b; white-space: pre-wrap;">${replyMessage}</div>
+        <div style="font-size: 14px; line-height: 1.7; color: #1e293b; white-space: pre-wrap;">${safeReply}</div>
       </div>
 
       <p style="font-size: 13px; color: #64748b; margin-top: 24px;">If you have any further questions, feel free to reply directly to this email.</p>

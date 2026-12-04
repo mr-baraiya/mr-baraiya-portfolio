@@ -1,6 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'path';
+import os from 'os';
 import fs from 'fs';
 import { exec } from 'child_process';
 import { put } from '@vercel/blob';
@@ -19,8 +20,9 @@ const renderPdfPageToPngBuffer = (pdfBuffer) => {
   return new Promise((resolve) => {
     try {
       const timestamp = Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-      const tempPdfPath = path.join(process.cwd(), `temp_${timestamp}.pdf`);
-      const tempPngPath = path.join(process.cwd(), `temp_${timestamp}.png`);
+      const tmpDir = os.tmpdir();
+      const tempPdfPath = path.join(tmpDir, `temp_${timestamp}.pdf`);
+      const tempPngPath = path.join(tmpDir, `temp_${timestamp}.png`);
 
       fs.writeFileSync(tempPdfPath, pdfBuffer);
 
@@ -37,7 +39,7 @@ try:
 except Exception as e:
     print(f"ERROR: {e}")
 `;
-      const tempPyPath = path.join(process.cwd(), `temp_script_${timestamp}.py`);
+      const tempPyPath = path.join(tmpDir, `temp_script_${timestamp}.py`);
       fs.writeFileSync(tempPyPath, pyScript);
 
       exec(`python "${tempPyPath}"`, (error, stdout) => {
