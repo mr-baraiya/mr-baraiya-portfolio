@@ -5,7 +5,7 @@ import { SkeletonGrid, SkeletonGalleryCard } from './SkeletonLoader';
 
 const FALLBACK_GALLERY_IMAGE = 'https://catgbuvicqq4rhla.public.blob.vercel-storage.com/img_wocs_2025_admin.png';
 
-export const Gallery = ({ items = [] }) => {
+export const Gallery = ({ items = [], loading = false, onRetry }) => {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [activeModalItem, setActiveModalItem] = useState(null);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
@@ -167,7 +167,7 @@ export const Gallery = ({ items = [] }) => {
                         href={featuredItem.pdfUrl || featuredItem.credentialUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-5 py-3 rounded-xl bg-[#050508] border border-white/10 text-[#F8FAFC]/80 hover:text-[#15D8B3] hover:border-[#15D8B3] text-xs font-mono font-semibold transition-all flex items-center gap-2 no-underline"
+                        className="px-5 py-3 rounded-xl bg-[#171c28] text-white hover:bg-[#22293a] text-xs font-mono font-semibold transition-all flex items-center gap-2 no-underline"
                       >
                         <FileText className="w-4 h-4 text-[#15D8B3]" />
                         <span>PDF Document</span>
@@ -181,8 +181,22 @@ export const Gallery = ({ items = [] }) => {
           )}
 
           {/* Certificate Image Grid — 4 Columns per Row on Desktop */}
-          {items.length === 0 ? (
+          {items.length === 0 && loading ? (
             <SkeletonGrid count={8} Component={SkeletonGalleryCard} gridClassName="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" />
+          ) : items.length === 0 ? (
+            <div className="rounded-2xl bg-[#0c0e16] p-10 text-center space-y-4">
+              <p className="text-sm text-[#F8FAFC]/75">
+                Unable to load gallery items right now. Please try again shortly.
+              </p>
+              {onRetry && (
+                <button
+                  onClick={onRetry}
+                  className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-bold hover:bg-[#12be9d] transition-colors cursor-pointer"
+                >
+                  Retry Loading Gallery
+                </button>
+              )}
+            </div>
           ) : (
             certGridItems.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -230,10 +244,10 @@ export const Gallery = ({ items = [] }) => {
                         </div>
 
                         {/* Actions */}
-                        <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                        <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
                           <button
                             onClick={() => setActiveModalItem(item)}
-                            className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[#15D8B3] hover:underline cursor-pointer bg-transparent border-0 p-0"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#15D8B3] text-[#050508] text-xs font-mono font-bold hover:bg-[#12be9d] transition-colors cursor-pointer"
                           >
                             <span>Inspect</span>
                             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -244,7 +258,7 @@ export const Gallery = ({ items = [] }) => {
                               href={documentUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-[#15D8B3] hover:text-white transition-colors cursor-pointer no-underline"
+                              className="p-2 rounded-lg bg-[#171c28] text-[#15D8B3] hover:bg-[#22293a] hover:text-white transition-colors cursor-pointer no-underline"
                               title="View Document"
                             >
                               <FileText className="w-3.5 h-3.5" />

@@ -3,7 +3,8 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import User from '../models/User.js';
 import mongoose from 'mongoose';
-import { protectAdmin } from '../middleware/authMiddleware.js';
+import { connectDB } from '../config/db.js';
+import { protectAdmin, getJwtSecret } from '../middleware/authMiddleware.js';
 import { sendResetPasswordEmail } from '../config/mailer.js';
 
 const router = express.Router();
@@ -12,26 +13,27 @@ const router = express.Router();
 export const initAdminUser = async () => {
   try {
     if (mongoose.connection.readyState === 1) {
-      const adminEmail = process.env.ADMIN_ALERT_EMAIL || 'baraiyavishalbhai32@gmail.com';
+      const adminEmail = (process.env.ADMIN_ALERT_EMAIL || 'baraiyavishalbhai32@gmail.com').toLowerCase().trim();
       const existingUser = await User.findOne({
         $or: [
-          { email: adminEmail.toLowerCase() },
+          { email: adminEmail },
           { username: 'baraiyavishalbhai32@gmail.com' },
           { username: 'admin' }
         ]
       });
 
       if (!existingUser) {
+        const initialPassword = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV !== 'production' ? 'admin123' : crypto.randomBytes(16).toString('hex'));
         const adminUser = new User({
-          username: adminEmail.toLowerCase(),
-          email: adminEmail.toLowerCase(),
-          password: 'admin123', // Will be hashed via User.js pre-save hook
+          username: adminEmail,
+          email: adminEmail,
+          password: initialPassword, // Hashed via User.js pre-save hook
           role: 'admin'
         });
         await adminUser.save();
         console.log(`[MongoDB Auth] Admin user created! Email/Username: ${adminEmail}`);
-      } else {
-        existingUser.email = adminEmail.toLowerCase();
+      } else if (existingUser.email !== adminEmail || existingUser.role !== 'admin') {
+        existingUser.email = adminEmail;
         existingUser.role = 'admin';
         await existingUser.save();
         console.log(`[MongoDB Auth] Admin user synchronized for: ${adminEmail}`);
@@ -59,7 +61,7 @@ router.post('/login', async (req, res) => {
     }
 
     const adminEmail = (process.env.ADMIN_ALERT_EMAIL || 'baraiyavishalbhai32@gmail.com').toLowerCase().trim();
-    const adminPass = process.env.ADMIN_PASSWORD || 'admin123';
+    const adminPass = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV !== 'production' ? 'admin123' : null);
     const inputUser = (username || '').toLowerCase().trim();
 
     // If MongoDB is connected, attempt DB lookup
@@ -76,7 +78,7 @@ router.post('/login', async (req, res) => {
         if (isMatch) {
           const token = jwt.sign(
             { id: user._id, username: user.username, email: user.email, role: user.role },
-            process.env.JWT_SECRET || 'mr_baraiya_secret_jwt_key_2026',
+            getJwtSecret(),
             { expiresIn: '7d' }
           );
           return res.json({
@@ -88,14 +90,16 @@ router.post('/login', async (req, res) => {
       }
     }
 
-    // Fallback Admin authentication (if DB is disconnected or initial admin login)
+    // Fallback Admin authentication when DB is disconnected and ADMIN_PASSWORD (or dev default) is configured
     if (
+      mongoose.connection.readyState !== 1 &&
+      adminPass &&
       (inputUser === adminEmail || inputUser === 'admin' || inputUser === 'baraiyavishalbhai32@gmail.com') &&
       password === adminPass
     ) {
       const token = jwt.sign(
         { id: 'admin-fallback-id', username: adminEmail, email: adminEmail, role: 'admin' },
-        process.env.JWT_SECRET || 'mr_baraiya_secret_jwt_key_2026',
+        getJwtSecret(),
         { expiresIn: '7d' }
       );
       return res.json({

@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   Mail,
   MapPin,
-  ArrowRight,
   ArrowUp
 } from 'lucide-react';
 
@@ -22,8 +21,8 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
   const p = { ...profileData, ...profile };
   const {
     name = p.name || 'Vishal Baraiya',
-    role = p.role || 'Freelance Full Stack Web Developer & Software Engineer | Web Development, AI/ML & DevOps',
-    statusBadge = p.statusBadge || 'Available for full-time, part-time & freelance opportunities',
+    role = p.role || 'Full Stack Web Developer & Software Engineer — Websites, Web Apps & APIs',
+    statusBadge = p.statusBadge || 'Available for freelance projects & engineering roles',
     github = p.githubUrl || p.github || 'https://github.com/mr-baraiya',
     linkedin = p.linkedinUrl || p.linkedin || 'https://www.linkedin.com/in/baraiya-vishalbhai/',
     leetcode = p.leetcodeUrl || p.leetcode || 'https://leetcode.com/u/mr_baraiya/',
@@ -61,6 +60,7 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
     { label: 'Achievements', path: '/achievements' },
     { label: 'Gallery', path: '/gallery' },
     { label: 'Open Source', path: '/open-source' },
+    { label: 'API Docs', path: '/api-docs' },
     { label: 'Contact', path: '/contact' },
   ];
 
@@ -69,50 +69,53 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
   };
 
   return (
-    <footer className="border-t border-[#49A4BB]/20 bg-[#050508] text-[#F8FAFC] pt-16 pb-10 relative z-10 font-sans">
+    <footer className="border-t border-white/[0.08] bg-[#050508] text-[#F8FAFC] pt-14 pb-8 relative z-10 font-sans">
       <div className="container-fluid space-y-10">
-        
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          
-          {/* Col 1: Developer Info & Personal Bio Tagline (5 cols) */}
+          {/* Col 1: Brand & Availability (5 cols) */}
           <div className="md:col-span-5 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-[#F8FAFC] no-underline group">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-[#F8FAFC] no-underline group"
+            >
               <img
                 src="https://catgbuvicqq4rhla.public.blob.vercel-storage.com/logo.svg"
                 alt="Mr. Baraiya Logo"
                 onError={(e) => { e.target.onerror = null; e.target.src = '/logo.svg'; }}
-                className="w-8 h-8 object-contain transition-transform group-hover:scale-110"
+                className="w-8 h-8 object-contain transition-transform group-hover:scale-105"
               />
               <span>{name}</span>
             </Link>
-            
-            <p className="text-xs text-[#F8FAFC]/80 max-w-md font-medium leading-relaxed">
+
+            <p className="text-sm text-[#F8FAFC]/75 max-w-md leading-relaxed">
               {role}
             </p>
 
-            <div className="text-xs font-mono font-semibold text-[#15D8B3] flex items-center gap-1.5">
-              <ArrowRight className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
-              <span>{statusBadge}</span>
-            </div>
+            <div className="space-y-2 pt-1">
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-[#15D8B3]">
+                <span className="w-2 h-2 rounded-full bg-[#15D8B3]"></span>
+                <span>{statusBadge}</span>
+              </div>
 
-            <div className="text-xs font-mono text-[#F8FAFC]/70 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
-              <span>Serving Botad, Rajkot, Gujarat &amp; Remote Worldwide</span>
+              <div className="text-xs font-mono text-[#F8FAFC]/65 flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
+                <span>Serving Botad, Rajkot, Gujarat &amp; Remote Worldwide</span>
+              </div>
             </div>
           </div>
 
           {/* Col 2: Quick Links Navigation (2 cols) */}
           <div className="md:col-span-2 space-y-3">
-            <h4 className="text-xs font-mono font-bold tracking-widest text-[#15D8B3] uppercase">
-              NAVIGATION
+            <h4 className="text-xs font-mono font-semibold tracking-wider text-[#15D8B3] uppercase">
+              Pages
             </h4>
-            <ul className="space-y-2 text-xs font-medium">
+            <ul className="space-y-1.5 text-xs font-medium">
               {navLinks.map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-[#F8FAFC]/75 hover:text-[#15D8B3] transition-colors no-underline block py-0.5"
+                    className="text-[#F8FAFC]/70 hover:text-[#15D8B3] transition-colors no-underline block py-0.5"
                   >
                     {link.label}
                   </Link>
@@ -121,24 +124,24 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
             </ul>
           </div>
 
-          {/* Col 3: Developer Profiles & Single-Line Contact Bar (5 cols) */}
+          {/* Col 3: Developer Profiles & Contact Bar (5 cols) */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-mono font-bold tracking-widest text-[#15D8B3] uppercase">
-                PROFILES & CONTACT
+              <h4 className="text-xs font-mono font-semibold tracking-wider text-[#15D8B3] uppercase">
+                Connect &amp; Profiles
               </h4>
-              
+
               <button
                 onClick={scrollToTop}
-                className="p-2 rounded-lg bg-[#15D8B3] text-[#050508] hover:bg-[#15D8B3]/90 font-bold transition-all cursor-pointer shadow-md"
+                className="p-2 rounded-lg bg-[#171c28] text-[#15D8B3] hover:bg-[#15D8B3] hover:text-[#050508] transition-all cursor-pointer"
                 title="Back to Top"
+                aria-label="Back to Top"
               >
                 <ArrowUp className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Grid of Social Profile Links with Admin Panel below YouTube */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-2.5 gap-x-4">
               {socialLinks.map((item) => {
                 const IconComponent = item.icon;
                 return (
@@ -147,47 +150,51 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/80 hover:text-[#15D8B3] transition-colors no-underline group"
+                    className="inline-flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/75 hover:text-[#15D8B3] transition-colors no-underline group"
                     title={item.name}
                   >
-                    <IconComponent className="w-4 h-4 text-[#15D8B3] group-hover:scale-110 transition-transform flex-shrink-0" />
+                    <IconComponent className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
                     <span className="truncate">{item.name}</span>
                   </a>
                 );
               })}
 
-              {/* Admin Panel Link placed right below YouTube in Column 3 */}
               <Link
                 to="/admin/dashboard"
-                className="inline-flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/80 hover:text-[#15D8B3] transition-colors no-underline group"
-                title="Admin Panel Login"
+                className="inline-flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/75 hover:text-[#15D8B3] transition-colors no-underline group"
+                title="Admin Panel"
               >
-                <ShieldCheck className="w-4 h-4 text-[#15D8B3] group-hover:scale-110 transition-transform flex-shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
                 <span className="truncate">Admin Panel</span>
               </Link>
             </div>
 
-            {/* Contact Email Bar */}
-            <div className="pt-3 border-t border-[#49A4BB]/10 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar whitespace-nowrap text-xs font-mono text-[#F8FAFC]/80">
+            <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
               <a
                 href={`mailto:${email}`}
-                className="inline-flex items-center gap-1.5 text-[#F8FAFC]/90 hover:text-[#15D8B3] transition-colors no-underline shrink-0"
+                className="inline-flex items-center gap-2 text-[#F8FAFC]/85 hover:text-[#15D8B3] transition-colors no-underline"
               >
                 <Mail className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
                 <span>{email}</span>
               </a>
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#15D8B3] hover:underline no-underline"
+              >
+                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
             </div>
           </div>
-
         </div>
 
-        {/* Bottom Bar - Clean Copyright Only */}
-        <div className="pt-4 flex items-center justify-between text-[11px] font-mono text-[#F8FAFC]/60">
-          <span>
-            © {new Date().getFullYear()} Vishal Baraiya. Designed & engineered with modern technologies.
-          </span>
+        {/* Bottom Bar */}
+        <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#F8FAFC]/55">
+          <span>© {new Date().getFullYear()} Vishal Baraiya. All rights reserved.</span>
+          <span>Botad &amp; Rajkot, Gujarat, India</span>
         </div>
-
       </div>
     </footer>
   );

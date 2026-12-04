@@ -26,7 +26,7 @@ import {
   SiLeetcode,
 } from 'react-icons/si';
 
-export const Skills = ({ skills = [] }) => {
+export const Skills = ({ skills = [], loading = false, onRetry }) => {
   const [activeTab, setActiveTab] = useState('All');
 
   const categories = ['All', 'Coursework', 'Languages', 'Frontend', 'Backend', 'Databases & Cloud', 'AI & ML', 'Deployment', 'DevOps & Tools'];
@@ -162,15 +162,15 @@ export const Skills = ({ skills = [] }) => {
             </h2>
           </div>
 
-          {/* Desktop Category Filter Tabs */}
+          {/* Desktop Category Filter Tabs — All Filled */}
           <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 min-w-0 max-w-full justify-start md:justify-end">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveTab(cat)}
-                className={`px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all duration-200 whitespace-nowrap cursor-pointer shrink-0 ${activeTab === cat
-                    ? 'bg-[#15D8B3] text-[#050508] font-bold shadow-md'
-                    : 'bg-[#050814] text-[#F8FAFC]/75 border border-[#49A4BB]/20 hover:border-[#15D8B3] hover:text-[#15D8B3]'
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer shrink-0 ${activeTab === cat
+                    ? 'bg-[#15D8B3] text-[#050508] font-bold'
+                    : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                   }`}
               >
                 {cat}
@@ -183,7 +183,7 @@ export const Skills = ({ skills = [] }) => {
             <select
               value={activeTab}
               onChange={(e) => setActiveTab(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg bg-[#050814] text-[#15D8B3] border border-[#15D8B3]/50 text-xs font-mono font-bold outline-none cursor-pointer"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#171c28] text-[#15D8B3] text-xs font-mono font-bold outline-none cursor-pointer"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat} className="bg-[#050508] text-[#F8FAFC]">
@@ -195,34 +195,46 @@ export const Skills = ({ skills = [] }) => {
         </div>
 
         {/* 5-Cards per Row Responsive Grid with Official Tech Brand Icons */}
-        {skills.length === 0 ? (
+        {skills.length === 0 && loading ? (
           <SkeletonGrid count={5} Component={SkeletonSkillCard} gridClassName="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5" />
+        ) : filteredSkills.length === 0 ? (
+          <div className="rounded-2xl bg-[#0c0e16] p-10 text-center space-y-4">
+            <p className="text-sm text-[#F8FAFC]/75">
+              {skills.length === 0
+                ? 'Unable to load skills right now. Please try again shortly.'
+                : `No skills listed under ${activeTab}.`}
+            </p>
+            {skills.length === 0 && onRetry && (
+              <button
+                onClick={onRetry}
+                className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-bold hover:bg-[#12be9d] transition-colors cursor-pointer"
+              >
+                Retry Loading Skills
+              </button>
+            )}
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
             {filteredSkills.map((skill, index) => (
               <div
                 key={skill._id || index}
-                className="bg-[#050508] border border-[#49A4BB]/30 rounded-xl p-5 hover:border-[#15D8B3] hover:-translate-y-1 transition-all duration-300 shadow-lg space-y-3 group flex flex-col justify-between"
+                className="bg-[#0c0e16] rounded-2xl p-5 hover:bg-[#10131e] transition-colors space-y-3 group flex flex-col justify-between"
               >
                 <div className="space-y-3">
-
-                  {/* 1. Official Tech Brand Icon + Category Pill */}
-                  <div className="flex items-center justify-between">
-                    <div className="p-2.5 rounded-xl bg-[#050814] border border-[#49A4BB]/30 group-hover:border-[#15D8B3] transition-colors flex items-center justify-center">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-center">
                       {getOfficialTechIcon(skill.name)}
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-md bg-[#050814] text-[#15D8B3] text-[10px] font-mono font-semibold border border-[#15D8B3]/30">
+                    <span className="text-[#15D8B3] text-[10px] font-mono font-semibold uppercase tracking-wider">
                       {skill.category}
                     </span>
                   </div>
 
-                  {/* 2. Technology Title */}
                   <h3 className="text-base font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors leading-snug">
                     {skill.name}
                   </h3>
 
-                  {/* 3. Technology Description */}
-                  <p className="text-xs text-[#F8FAFC]/75 font-light leading-relaxed">
+                  <p className="text-xs text-[#F8FAFC]/75 font-normal leading-relaxed">
                     {skill.description || `Specialized technical proficiency in ${skill.name}.`}
                   </p>
                 </div>

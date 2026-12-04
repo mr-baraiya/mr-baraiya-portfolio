@@ -311,3 +311,12 @@ export const fetchServerStatus = async () => {
     return { status: 'Offline', database: { isConnected: false } };
   }
 };
+
+export const fetchLeetCodeStats = async () => {
+  try {
+    const response = await axios.get(`${API_BASE}/leetcode`);
+    return response.data;
+  } catch (error) {
+    return null;
+  }
+};

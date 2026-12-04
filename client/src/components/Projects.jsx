@@ -5,7 +5,7 @@ import CachedImage from './CachedImage';
 
 const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="%230c0d14"/><rect x="30" y="30" width="740" height="440" rx="16" fill="%23050508" stroke="%2315D8B3" stroke-width="2" stroke-opacity="0.3"/><text x="400" y="230" fill="%2315D8B3" font-family="monospace" font-size="28" font-weight="bold" text-anchor="middle">&lt;Vishal Baraiya /&gt;</text><text x="400" y="280" fill="%23F8FAFC" font-family="sans-serif" font-size="16" fill-opacity="0.7" text-anchor="middle">Software Engineering Project Showcase</text></svg>';
 
-export const Projects = ({ projects = [] }) => {
+export const Projects = ({ projects = [], loading = false, onRetry }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeModalProject, setActiveModalProject] = useState(null);
 
@@ -47,16 +47,16 @@ export const Projects = ({ projects = [] }) => {
             </p>
           </div>
 
-          {/* Desktop Filter Tabs */}
+          {/* Desktop Filter Tabs — All Filled */}
           <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#0c0d14] text-[#15D8B3] border border-[#15D8B3]/60 font-semibold'
-                    : 'bg-[#0c0d14] text-[#F8FAFC]/70 border border-white/10 hover:border-white/30 hover:text-white'
+                    ? 'bg-[#15D8B3] text-[#050508] font-bold'
+                    : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                 }`}
               >
                 {cat}
@@ -69,7 +69,7 @@ export const Projects = ({ projects = [] }) => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg bg-[#0c0d14] text-[#15D8B3] border border-white/15 text-xs font-mono outline-none cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#171c28] text-[#15D8B3] text-xs font-mono font-semibold outline-none cursor-pointer"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat} className="bg-[#050508] text-[#F8FAFC]">
@@ -81,61 +81,74 @@ export const Projects = ({ projects = [] }) => {
         </div>
 
         {/* 4 Cards per Row Desktop Grid */}
-        {projects.length === 0 ? (
+        {projects.length === 0 && loading ? (
           <SkeletonGrid count={8} Component={SkeletonProjectCard} gridClassName="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" />
+        ) : filteredProjects.length === 0 ? (
+          <div className="rounded-2xl bg-[#0c0e16] p-10 text-center space-y-4">
+            <p className="text-sm text-[#F8FAFC]/75">
+              {projects.length === 0
+                ? 'Unable to load projects right now. Please try again shortly.'
+                : `No projects found in the ${selectedCategory} category.`}
+            </p>
+            {projects.length === 0 && onRetry && (
+              <button
+                onClick={onRetry}
+                className="px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-bold hover:bg-[#12be9d] transition-colors cursor-pointer"
+              >
+                Retry Loading Projects
+              </button>
+            )}
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project) => {
+              const techList = (Array.isArray(project.techStack) ? project.techStack : (project.techStack || '').split(','))
+                .slice(0, 4)
+                .map((t) => (typeof t === 'string' ? t.trim() : t))
+                .filter(Boolean);
+
+              return (
               <div
                 key={project._id}
                 onClick={() => setActiveModalProject(project)}
-                className="group bg-[#0c0d14] border border-white/10 rounded-xl overflow-hidden flex flex-col hover:border-white/20 transition-all duration-200 cursor-pointer justify-between"
+                className="group bg-[#0c0e16] rounded-2xl overflow-hidden flex flex-col hover:bg-[#10131e] transition-all duration-200 cursor-pointer justify-between p-4 sm:p-5 space-y-4"
               >
                 {/* Image Preview */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#050508] border-b border-white/10 flex items-center justify-center p-2">
+                <div className="aspect-[16/10] overflow-hidden bg-[#050508] rounded-xl flex items-center justify-center p-2">
                   <CachedImage
                     src={project.image}
                     alt={project.title}
                     fallback={FALLBACK_IMAGE}
-                    className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.03]"
                     shimmerClass="rounded-lg"
                   />
-                  <div className="absolute top-2.5 left-2.5">
-                    <span className="px-2.5 py-0.5 rounded bg-[#050508]/90 text-[10px] font-mono font-medium text-[#15D8B3] border border-[#15D8B3]/30">
-                      {project.category}
-                    </span>
-                  </div>
                 </div>
 
                 {/* Card Body */}
-                <div className="p-4 sm:p-5 flex flex-col flex-grow justify-between space-y-3">
+                <div className="flex flex-col flex-grow justify-between space-y-3">
                   <div className="space-y-2">
+                    <span className="text-[11px] font-mono font-semibold text-[#15D8B3] uppercase tracking-wider block">
+                      {project.category}
+                    </span>
+
                     <h3 className="text-sm font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors leading-snug line-clamp-1">
                       {project.title}
                     </h3>
 
-                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed line-clamp-2 font-light">
+                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed line-clamp-2 font-normal">
                       {project.description}
                     </p>
 
-                    {/* Tech Stack Pills */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {(Array.isArray(project.techStack) ? project.techStack : (project.techStack || '').split(',')).slice(0, 4).map((tech, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-[#15D8B3]">
-                          {typeof tech === 'string' ? tech.trim() : tech}
-                        </span>
-                      ))}
-                      {(Array.isArray(project.techStack) ? project.techStack : (project.techStack || '').split(',')).length > 4 && (
-                        <span className="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-mono text-[#F8FAFC]/60">
-                          +{(Array.isArray(project.techStack) ? project.techStack : (project.techStack || '').split(',')).length - 4}
-                        </span>
-                      )}
-                    </div>
+                    {techList.length > 0 && (
+                      <p className="text-[11px] font-mono text-[#15D8B3]/85 pt-1">
+                        {techList.join(' · ')}
+                      </p>
+                    )}
                   </div>
 
                   {/* Card Bottom Links */}
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#15D8B3]">
+                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[#15D8B3]">
                       <span>Details</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </span>
@@ -147,7 +160,7 @@ export const Projects = ({ projects = [] }) => {
                           target="_blank"
                           rel="noreferrer"
                           title="Live Demo App"
-                          className="p-1 rounded text-[#15D8B3] hover:text-white transition-colors cursor-pointer no-underline"
+                          className="p-2 rounded-lg bg-[#15D8B3] text-[#050508] hover:bg-[#12be9d] transition-colors cursor-pointer no-underline"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
@@ -158,9 +171,9 @@ export const Projects = ({ projects = [] }) => {
                           target="_blank"
                           rel="noreferrer"
                           title="GitHub Repository"
-                          className="p-1 rounded text-[#F8FAFC]/70 hover:text-[#15D8B3] transition-colors cursor-pointer no-underline"
+                          className="p-2 rounded-lg bg-[#171c28] text-white hover:bg-[#22293a] transition-colors cursor-pointer no-underline"
                         >
-                          <Github className="w-3.5 h-3.5" />
+                          <Github className="w-3.5 h-3.5 text-[#15D8B3]" />
                         </a>
                       )}
                     </div>
@@ -168,7 +181,8 @@ export const Projects = ({ projects = [] }) => {
 
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -180,16 +194,16 @@ export const Projects = ({ projects = [] }) => {
           onClick={(e) => { if (e.target === e.currentTarget) setActiveModalProject(null); }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050508]/85 backdrop-blur-sm animate-fadeIn"
         >
-          <div className="relative bg-[#0c0d14] border border-white/15 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-7 space-y-5">
+          <div className="relative bg-[#0c0e16] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-6 sm:p-7 space-y-5">
             
             <button
               onClick={() => setActiveModalProject(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/5 text-[#F8FAFC]/70 hover:text-white hover:bg-white/10 transition-colors border border-white/10 cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-lg bg-[#171c28] text-[#F8FAFC] hover:bg-[#22293a] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="relative aspect-[16/10] bg-[#050508] rounded-lg overflow-hidden border border-white/10 p-3 flex items-center justify-center">
+            <div className="relative aspect-[16/10] bg-[#050508] rounded-xl overflow-hidden p-3 flex items-center justify-center">
               <CachedImage
                 src={activeModalProject.image}
                 alt={activeModalProject.title}
@@ -201,17 +215,15 @@ export const Projects = ({ projects = [] }) => {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded bg-[#15D8B3]/10 text-[#15D8B3] text-xs font-mono font-medium border border-[#15D8B3]/30">
-                  {activeModalProject.category}
-                </span>
-              </div>
+              <span className="text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider block">
+                {activeModalProject.category}
+              </span>
 
               <h3 className="text-xl font-bold text-white">
                 {activeModalProject.title}
               </h3>
 
-              <p className="text-xs sm:text-sm text-[#F8FAFC]/80 font-light leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#F8FAFC]/80 font-normal leading-relaxed">
                 {activeModalProject.longDescription || activeModalProject.description}
               </p>
 
@@ -220,7 +232,7 @@ export const Projects = ({ projects = [] }) => {
                   <h4 className="text-xs font-mono text-[#15D8B3] uppercase tracking-wider font-semibold">Key Technical Features</h4>
                   <ul className="space-y-1.5">
                     {activeModalProject.highlights.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-[#F8FAFC]/80 font-light">
+                      <li key={idx} className="flex items-start gap-2 text-xs text-[#F8FAFC]/80 font-normal">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#15D8B3] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </li>
@@ -229,24 +241,23 @@ export const Projects = ({ projects = [] }) => {
                 </div>
               )}
 
-              <div className="space-y-2 pt-1">
+              <div className="space-y-1.5 pt-1">
                 <h4 className="text-xs font-mono text-[#15D8B3] uppercase tracking-wider font-semibold">Technologies Used</h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {(Array.isArray(activeModalProject.techStack) ? activeModalProject.techStack : (activeModalProject.techStack || '').split(',')).map((tech, i) => (
-                    <span key={i} className="px-2.5 py-0.5 rounded bg-white/5 border border-white/10 text-xs font-mono text-white">
-                      {typeof tech === 'string' ? tech.trim() : tech}
-                    </span>
-                  ))}
-                </div>
+                <p className="text-xs font-mono text-[#F8FAFC]/85">
+                  {(Array.isArray(activeModalProject.techStack) ? activeModalProject.techStack : (activeModalProject.techStack || '').split(','))
+                    .map((tech) => (typeof tech === 'string' ? tech.trim() : tech))
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex items-center gap-3">
+              <div className="pt-3 border-t border-white/[0.08] flex items-center gap-3">
                 {activeModalProject.liveUrl && (
                   <a
                     href={activeModalProject.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-4 py-2 rounded-lg bg-[#0c0d14] border border-[#15D8B3]/60 text-white font-medium text-xs hover:bg-[#15D8B3] hover:text-[#050508] transition-all flex items-center gap-2 no-underline"
+                    className="px-4 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] font-bold text-xs hover:bg-[#12be9d] transition-all flex items-center gap-2 no-underline"
                   >
                     <span>Launch Live App</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -257,9 +268,9 @@ export const Projects = ({ projects = [] }) => {
                     href={activeModalProject.githubUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-4 py-2 rounded-lg bg-white/5 text-[#F8FAFC] font-medium text-xs border border-white/10 hover:border-white transition-all flex items-center gap-2 no-underline"
+                    className="px-4 py-2.5 rounded-xl bg-[#171c28] text-white font-semibold text-xs hover:bg-[#22293a] transition-all flex items-center gap-2 no-underline"
                   >
-                    <Github className="w-3.5 h-3.5" />
+                    <Github className="w-3.5 h-3.5 text-[#15D8B3]" />
                     <span>View Code</span>
                   </a>
                 )}

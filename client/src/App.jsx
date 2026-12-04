@@ -1,25 +1,25 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
-// Pages
+// Keep landing page eager for fast initial paint; lazy-load secondary & admin routes
 import Home from './pages/Home';
-import AboutPage from './pages/AboutPage';
-import SkillsPage from './pages/SkillsPage';
-import ProjectsPage from './pages/ProjectsPage';
-import JourneyPage from './pages/JourneyPage';
-import AchievementsPage from './pages/AchievementsPage';
-import GalleryPage from './pages/GalleryPage';
-import ContactPage from './pages/ContactPage';
-import OpenSourcePRsPage from './pages/OpenSourcePRsPage';
-import ApiDocsPage from './pages/ApiDocsPage';
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const SkillsPage = lazy(() => import('./pages/SkillsPage'));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
+const JourneyPage = lazy(() => import('./pages/JourneyPage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const OpenSourcePRsPage = lazy(() => import('./pages/OpenSourcePRsPage'));
+const ApiDocsPage = lazy(() => import('./pages/ApiDocsPage'));
 
-import AdminLogin from './pages/AdminLogin';
-import AdminForgotPassword from './pages/AdminForgotPassword';
-import AdminResetPassword from './pages/AdminResetPassword';
-import AdminDashboard from './pages/AdminDashboard';
-import ProtectedRoute from './components/ProtectedRoute';
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminForgotPassword = lazy(() => import('./pages/AdminForgotPassword'));
+const AdminResetPassword = lazy(() => import('./pages/AdminResetPassword'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const ProtectedRoute = lazy(() => import('./components/ProtectedRoute'));
 
 import {
   fetchProfile,
@@ -36,8 +36,6 @@ import {
   invalidateAllCache,
   CACHE_KEYS,
 } from './api/cacheService';
-
-import { useLocation } from 'react-router-dom';
 
 const SITE_ORIGIN = 'https://vishalbaraiya.dpdns.org';
 
@@ -161,6 +159,11 @@ export function App() {
   const [experiences, setExperiences]   = useState(() => getCached(CACHE_KEYS.EXPERIENCE)|| []);
   const [dbStatus, setDbStatus]         = useState({ isConnected: false });
 
+  const hasAnyCached =
+    getCached(CACHE_KEYS.PROFILE) !== null ||
+    getCached(CACHE_KEYS.PROJECTS) !== null;
+
+  const [initialLoading, setInitialLoading] = useState(!hasAnyCached);
   // `refreshing` — true during background API fetch (shows the slim LoadingBar)
   const [refreshing, setRefreshing] = useState(false);
 
@@ -202,6 +205,7 @@ export function App() {
     } catch (err) {
       console.error('[App] Error loading portfolio data:', err);
     } finally {
+      setInitialLoading(false);
       setRefreshing(false);
     }
   }, []);
@@ -221,64 +225,70 @@ export function App() {
       <ScrollToTop />
       <LoadingBar visible={refreshing} />
       <div className="min-h-screen bg-[#050508] text-[#F8FAFC] flex flex-col font-sans">
-        <Routes>
-          {/* Public Pages with Shared Navbar and Footer */}
-          <Route
-            path="/*"
-            element={
-              <>
-                <Navbar dbStatus={dbStatus} />
-                <main className="flex-grow">
-                  <Routes>
-                    <Route
-                      path="/"
-                      element={
-                        <Home
-                          profile={profile}
-                          projects={projects}
-                          skills={skills}
-                          experiences={experiences}
+        <Suspense fallback={<div className="min-h-screen bg-[#050508]" />}>
+          <Routes>
+            {/* Public Pages with Shared Navbar and Footer */}
+            <Route
+              path="/*"
+              element={
+                <>
+                  <Navbar dbStatus={dbStatus} />
+                  <main className="flex-grow">
+                    <Suspense fallback={<div className="min-h-[60vh]" />}>
+                      <Routes>
+                        <Route
+                          path="/"
+                          element={
+                            <Home
+                              profile={profile}
+                              projects={projects}
+                              skills={skills}
+                              experiences={experiences}
+                              loading={initialLoading}
+                              onRetry={loadData}
+                            />
+                          }
                         />
-                      }
-                    />
-                    <Route path="/about" element={<AboutPage profile={profile} />} />
-                    <Route path="/skills" element={<SkillsPage skills={skills} />} />
-                    <Route path="/projects" element={<ProjectsPage projects={projects} />} />
-                    <Route path="/journey" element={<JourneyPage experiences={experiences} />} />
-                    <Route path="/experience" element={<JourneyPage experiences={experiences} />} />
-                    <Route path="/achievements" element={<AchievementsPage galleryItems={galleryItems} />} />
-                    <Route path="/gallery" element={<GalleryPage galleryItems={galleryItems} />} />
-                    <Route path="/open-source" element={<OpenSourcePRsPage />} />
-                    <Route path="/pull-requests" element={<OpenSourcePRsPage />} />
-                    <Route path="/api-docs" element={<ApiDocsPage />} />
-                    <Route path="/api-info" element={<ApiDocsPage />} />
-                    <Route
-                      path="/contact"
-                      element={<ContactPage profile={profile} loadData={refreshData} />}
-                    />
-                  </Routes>
-                </main>
-                <Footer profile={profile} dbStatus={dbStatus} />
-              </>
-            }
-          />
+                        <Route path="/about" element={<AboutPage profile={profile} />} />
+                        <Route path="/skills" element={<SkillsPage skills={skills} loading={initialLoading} onRetry={loadData} />} />
+                        <Route path="/projects" element={<ProjectsPage projects={projects} loading={initialLoading} onRetry={loadData} />} />
+                        <Route path="/journey" element={<JourneyPage experiences={experiences} />} />
+                        <Route path="/experience" element={<JourneyPage experiences={experiences} />} />
+                        <Route path="/achievements" element={<AchievementsPage galleryItems={galleryItems} />} />
+                        <Route path="/gallery" element={<GalleryPage galleryItems={galleryItems} loading={initialLoading} onRetry={loadData} />} />
+                        <Route path="/open-source" element={<OpenSourcePRsPage />} />
+                        <Route path="/pull-requests" element={<OpenSourcePRsPage />} />
+                        <Route path="/api-docs" element={<ApiDocsPage />} />
+                        <Route path="/api-info" element={<ApiDocsPage />} />
+                        <Route
+                          path="/contact"
+                          element={<ContactPage profile={profile} loadData={refreshData} />}
+                        />
+                      </Routes>
+                    </Suspense>
+                  </main>
+                  <Footer profile={profile} dbStatus={dbStatus} />
+                </>
+              }
+            />
 
-          {/* Admin Auth Routes */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminLogin />} />
-          <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
-          <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+            {/* Admin Auth Routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminLogin />} />
+            <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+            <Route path="/admin/reset-password" element={<AdminResetPassword />} />
 
-          {/* Protected Admin Dashboard Route */}
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedRoute>
-                <AdminDashboard refreshData={refreshData} />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+            {/* Protected Admin Dashboard Route */}
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute>
+                  <AdminDashboard refreshData={refreshData} />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </Suspense>
       </div>
     </Router>
   );

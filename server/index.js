@@ -10,6 +10,7 @@ import profileRoutes from './routes/profileRoutes.js';
 import galleryRoutes from './routes/galleryRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import authRoutes, { initAdminUser } from './routes/authRoutes.js';
+import leetcodeRoutes from './routes/leetcodeRoutes.js';
 
 dotenv.config();
 
@@ -26,15 +27,18 @@ const allowedOrigins = [
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin, localhost/127.0.0.1 in dev, or known frontend origins
+    // Allow requests with no origin (curl/server-to-server), localhost in dev, Vercel previews, or known frontend origins
     if (
       !origin ||
       /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
       allowedOrigins.includes(origin)
     ) {
       callback(null, true);
-    } else {
+    } else if (process.env.NODE_ENV !== 'production') {
       callback(null, true);
+    } else {
+      callback(new Error(`CORS origin denied: ${origin}`), false);
     }
   },
   credentials: true,
@@ -42,9 +46,43 @@ const corsOptions = {
   allowedHeaders: ['Content-Type', 'Authorization']
 };
 
+// Lightweight in-memory rate limiter for auth & contact endpoints
+const createRateLimiter = ({ windowMs, max, message }) => {
+  const hits = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = (req.headers['x-forwarded-for'] || req.ip || 'unknown').toString().split(',')[0].trim();
+    const entry = hits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      hits.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    if (entry.count >= max) {
+      return res.status(429).json({ success: false, error: message });
+    }
+    entry.count += 1;
+    return next();
+  };
+};
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: 'Too many authentication attempts. Please wait 15 minutes and try again.'
+});
+
+const contactLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many contact submissions. Please wait a few minutes or use WhatsApp.'
+});
+
 // Middleware
 app.use(cors(corsOptions));
 app.use(express.json());
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/forgot-password', authLimiter);
+app.use('/api/contact', (req, res, next) => (req.method === 'POST' ? contactLimiter(req, res, next) : next()));
 
 // Serverless DB Connection Middleware
 app.use(async (req, res, next) => {
@@ -66,6 +104,7 @@ const PUBLIC_CACHEABLE_ROUTES = [
   '/api/skills',
   '/api/experience',
   '/api/gallery',
+  '/api/leetcode',
 ];
 
 app.use((req, res, next) => {
@@ -94,6 +133,7 @@ app.use('/api/experience', experienceRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/leetcode', leetcodeRoutes);
 
 // Database status & system health route
 app.get('/api/status', (req, res) => {

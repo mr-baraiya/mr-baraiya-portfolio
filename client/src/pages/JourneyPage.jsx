@@ -41,16 +41,16 @@ export const JourneyPage = ({ experiences = [] }) => {
             </p>
           </div>
 
-          {/* Desktop Filter Tabs */}
+          {/* Desktop Filter Tabs — All Filled */}
           <div className="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             {categories.map((cat) => (
               <button
                 key={cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
-                className={`px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat.key
-                    ? 'bg-[#15D8B3] text-[#050508] font-bold shadow-md'
-                    : 'bg-[#0c0d14] text-[#F8FAFC]/75 border border-[#49A4BB]/20 hover:border-[#15D8B3] hover:text-[#15D8B3]'
+                    ? 'bg-[#15D8B3] text-[#050508] font-bold'
+                    : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                 }`}
               >
                 {cat.label}
@@ -63,7 +63,7 @@ export const JourneyPage = ({ experiences = [] }) => {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-lg bg-[#0c0d14] text-[#15D8B3] border border-[#15D8B3]/50 text-xs font-mono font-bold outline-none cursor-pointer"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#171c28] text-[#15D8B3] text-xs font-mono font-bold outline-none cursor-pointer"
             >
               {categories.map((cat) => (
                 <option key={cat.key} value={cat.key} className="bg-[#050508] text-[#F8FAFC]">
@@ -83,7 +83,7 @@ export const JourneyPage = ({ experiences = [] }) => {
               <div key={item._id || index} className="relative group">
                 
                 {/* Timeline Dot Icon */}
-                <div className="absolute -left-[31px] md:-left-[35px] top-2 w-7 h-7 rounded-full bg-[#050508] border-2 border-[#15D8B3] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <div className="absolute -left-[31px] md:-left-[35px] top-2 w-7 h-7 rounded-full bg-[#171c28] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                   {isEducation ? (
                     <GraduationCap className="w-3.5 h-3.5 text-[#15D8B3]" />
                   ) : (
@@ -92,14 +92,12 @@ export const JourneyPage = ({ experiences = [] }) => {
                 </div>
 
                 {/* Card Container */}
-                <div className="glass-card bg-[#0c0d14] border border-white/10 rounded-xl p-6 sm:p-8 hover:border-[#15D8B3]/50 transition-all duration-300 shadow-xl space-y-4">
+                <div className="bg-[#0c0e16] rounded-2xl p-6 sm:p-8 hover:bg-[#10131e] transition-colors space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#15D8B3]/10 text-[#15D8B3] border border-[#15D8B3]/30 uppercase tracking-wider">
-                          {item.badge || item.category || item.type}
-                        </span>
-                      </div>
+                      <span className="text-[11px] font-mono font-bold text-[#15D8B3] uppercase tracking-wider block">
+                        {item.badge || item.category || item.type}
+                      </span>
 
                       <h3 className="text-xl sm:text-2xl font-bold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors leading-snug">
                         {item.role}
@@ -124,16 +122,16 @@ export const JourneyPage = ({ experiences = [] }) => {
                     </div>
                   </div>
 
-                  <p className="text-[#F8FAFC]/80 text-xs sm:text-sm leading-relaxed font-light">
+                  <p className="text-[#F8FAFC]/80 text-xs sm:text-sm leading-relaxed font-normal">
                     {item.description}
                   </p>
 
                   {item.highlights && item.highlights.length > 0 && (
-                    <div className="pt-3 border-t border-white/10 space-y-2">
+                    <div className="pt-3 border-t border-white/[0.08] space-y-2">
                       <span className="text-[10px] font-mono font-bold text-[#15D8B3] uppercase tracking-wider block">
-                        Key Responsibilities & Achievements
+                        Key Responsibilities &amp; Achievements
                       </span>
-                      <ul className="space-y-1.5 text-xs text-[#F8FAFC]/85 font-light">
+                      <ul className="space-y-1.5 text-xs text-[#F8FAFC]/85 font-normal">
                         {item.highlights.map((h, i) => (
                           <li key={i} className="flex items-start gap-2 leading-relaxed">
                             <CheckCircle2 className="w-4 h-4 text-[#15D8B3] shrink-0 mt-0.5" />
@@ -146,13 +144,9 @@ export const JourneyPage = ({ experiences = [] }) => {
 
                   {/* Tech / Competency Skill Tags */}
                   {item.skills && item.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-white/5">
-                      {item.skills.map((s, sIdx) => (
-                        <span key={sIdx} className="px-2.5 py-1 rounded bg-[#050508] border border-white/10 text-[11px] font-mono text-[#15D8B3]">
-                          #{s}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="pt-2 border-t border-white/[0.06] text-[11px] font-mono text-[#15D8B3]/90">
+                      {item.skills.join(' · ')}
+                    </p>
                   )}
                 </div>
 

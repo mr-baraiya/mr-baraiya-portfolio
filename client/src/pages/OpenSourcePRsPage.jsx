@@ -222,24 +222,24 @@ export const OpenSourcePRsPage = () => {
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0c0d14] border border-[#49A4BB]/30 text-xs font-mono text-[#F8FAFC]/80 hover:text-[#15D8B3] no-underline"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#171c28] text-xs font-mono font-semibold text-white hover:bg-[#22293a] no-underline transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 text-[#15D8B3]" />
             <span>Back to Home</span>
           </Link>
         </div>
 
         {/* Header Title */}
-        <div className="space-y-4 border-b border-[#49A4BB]/20 pb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#15D8B3]/10 text-[#15D8B3] text-xs font-mono font-bold border border-[#15D8B3]/30">
+        <div className="space-y-4 border-b border-white/[0.08] pb-8">
+          <div className="inline-flex items-center gap-2 text-[#15D8B3] text-xs font-mono font-bold uppercase tracking-wider">
             <GitPullRequest className="w-4 h-4 text-[#15D8B3]" />
-            <span>OFFICIAL OPEN SOURCE CONTRIBUTOR</span>
+            <span>Official Open Source Contributor</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F8FAFC]">
             Merged Open-Source Pull Requests
           </h1>
-          <p className="text-sm sm:text-base text-[#F8FAFC]/80 font-light max-w-3xl leading-relaxed">
-            Detailed showcase of 18+ Merged Pull Requests authored by Vishal Baraiya on <span className="text-[#15D8B3] font-semibold">webpack/webpack.js.org</span> (Official Webpack Documentation & Core Web Ecosystem).
+          <p className="text-sm sm:text-base text-[#F8FAFC]/80 font-normal max-w-3xl leading-relaxed">
+            Detailed showcase of 18+ Merged Pull Requests authored by Vishal Baraiya on <span className="text-[#15D8B3] font-semibold">webpack/webpack.js.org</span> (Official Webpack Documentation &amp; Core Web Ecosystem).
           </p>
 
           {/* External Verification Link */}
@@ -248,16 +248,16 @@ export const OpenSourcePRsPage = () => {
               href="https://github.com/webpack/webpack.js.org/pulls?q=is%3Apr+is%3Aclosed+author%3Amr-baraiya"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-mono font-bold hover:bg-[#12be9d] transition-all no-underline shadow-lg shadow-[#15D8B3]/20"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#15D8B3] text-[#050508] text-xs font-mono font-bold hover:bg-[#12be9d] transition-all no-underline shadow-lg shadow-[#15D8B3]/20"
             >
               <Github className="w-4 h-4" />
-              <span>Verify All Merged PRs on GitHub Official Query ↗</span>
+              <span>Verify All Merged PRs on GitHub ↗</span>
             </a>
           </div>
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 glass-card p-4 bg-[#0c0d14] border-[#49A4BB]/30">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 rounded-2xl p-4 bg-[#0c0e16]">
           
           {/* Search Box */}
           <div className="relative flex-grow max-w-md">
@@ -267,11 +267,11 @@ export const OpenSourcePRsPage = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by PR title or #number..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#050508] text-white text-xs font-mono border border-[#49A4BB]/30 focus:border-[#15D8B3] outline-none"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#050508] text-white text-xs font-mono border border-white/10 focus:border-[#15D8B3] outline-none"
             />
           </div>
 
-          {/* Category Filter Pills */}
+          {/* Category Filter Buttons — All Filled */}
           <div className="flex flex-wrap items-center gap-2">
             {['ALL', 'Bug Fix', 'Refactor', 'Documentation', 'Accessibility'].map((cat) => (
               <button
@@ -279,8 +279,8 @@ export const OpenSourcePRsPage = () => {
                 onClick={() => setFilter(cat)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
                   filter === cat
-                    ? 'bg-[#15D8B3] text-[#050508] shadow-md shadow-[#15D8B3]/20'
-                    : 'bg-[#050508] text-[#F8FAFC]/70 border border-[#49A4BB]/30 hover:text-white'
+                    ? 'bg-[#15D8B3] text-[#050508]'
+                    : 'bg-[#171c28] text-[#F8FAFC]/80 hover:bg-[#22293a] hover:text-white'
                 }`}
               >
                 {cat}
@@ -294,15 +294,13 @@ export const OpenSourcePRsPage = () => {
           {filteredPRs.map((pr) => (
             <div
               key={pr.id}
-              className="p-6 rounded-2xl bg-[#0c0d14] border border-[#49A4BB]/30 hover:border-[#15D8B3] transition-all duration-300 flex flex-col justify-between space-y-4 group shadow-xl"
+              className="p-6 rounded-2xl bg-[#0c0e16] hover:bg-[#10131e] transition-colors flex flex-col justify-between space-y-4 group"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono font-bold text-[#15D8B3]">
-                    #{pr.id}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-400 text-[10px] font-mono font-semibold border border-purple-500/30 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                  <span className="font-bold text-[#15D8B3]">#{pr.id}</span>
+                  <span className="text-[#15D8B3] font-semibold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                     Merged ({pr.date})
                   </span>
                 </div>
@@ -311,13 +309,13 @@ export const OpenSourcePRsPage = () => {
                   {pr.title}
                 </h3>
 
-                <p className="text-xs text-[#F8FAFC]/75 font-light leading-relaxed">
+                <p className="text-xs text-[#F8FAFC]/75 font-normal leading-relaxed">
                   {pr.description}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-[#49A4BB]/20 text-xs font-mono">
-                <span className="px-2.5 py-1 rounded bg-[#050508] text-[#15D8B3] border border-[#15D8B3]/30 text-[10px] font-bold">
+              <div className="flex items-center justify-between pt-4 border-t border-white/[0.06] text-xs font-mono">
+                <span className="text-[#F8FAFC]/65 font-semibold">
                   {pr.type}
                 </span>
 
@@ -325,10 +323,10 @@ export const OpenSourcePRsPage = () => {
                   href={pr.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-mono font-bold text-[#15D8B3] hover:underline flex items-center gap-1.5 no-underline"
+                  className="px-3 py-1.5 rounded-lg bg-[#171c28] text-white hover:bg-[#22293a] transition-colors flex items-center gap-1.5 no-underline font-semibold"
                 >
-                  <span>View PR on GitHub</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>View PR</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#15D8B3]" />
                 </a>
               </div>
             </div>

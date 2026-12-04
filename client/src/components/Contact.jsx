@@ -108,36 +108,39 @@ export const Contact = ({ profile, onMessageSent }) => {
       <div className="container-fluid">
 
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4 border-b border-white/[0.08] pb-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#15D8B3]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
               <Mail className="w-3.5 h-3.5 text-[#15D8B3]" />
-              <span>Get In Touch</span>
+              <span>Contact &amp; Project Inquiries</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
-              Let's Connect & Build Together
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC]">
+              Let&apos;s Discuss Your Project
             </h2>
+            <p className="text-xs sm:text-sm text-[#F8FAFC]/70 max-w-xl">
+              Need a website, custom web app, or full-stack software engineer? Send a message below or chat directly on WhatsApp.
+            </p>
           </div>
         </div>
 
         {/* 50-50 Split Equal Size Containers */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-stretch">
 
           {/* Left Column: Contact Information */}
-          <div className="bg-[#050508] border border-[#49A4BB]/30 rounded-xl p-6 sm:p-8 shadow-xl flex flex-col justify-between space-y-6 h-full">
+          <div className="bg-[#0c0e16] rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6 h-full">
             <div className="space-y-6">
 
               <div className="space-y-2">
-                <h3 className="text-xl font-bold text-[#F8FAFC]">Contact Information</h3>
-                <p className="text-xs text-[#F8FAFC]/75 font-light leading-relaxed">
-                  Feel free to reach out for project collaborations, software engineering opportunities, or technical inquiries.
+                <h3 className="text-xl font-bold text-[#F8FAFC]">Direct Contact</h3>
+                <p className="text-xs sm:text-sm text-[#F8FAFC]/70 font-normal leading-relaxed">
+                  Available for freelance web development, full-time roles, and technical consulting. Typical response time is a few hours.
                 </p>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <a
                   href={`mailto:${email}`}
-                  className="flex items-start gap-4 p-4 rounded-lg bg-[#050814] border border-[#49A4BB]/30 hover:border-[#15D8B3] transition-colors no-underline group"
+                  className="flex items-start gap-4 p-4 rounded-xl bg-[#171c28] hover:bg-[#22293a] transition-colors no-underline group"
                 >
                   <Mail className="w-5 h-5 text-[#15D8B3] flex-shrink-0 mt-0.5" />
                   <div>
@@ -150,20 +153,20 @@ export const Contact = ({ profile, onMessageSent }) => {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-start gap-4 p-4 rounded-lg bg-[#050814] border border-[#49A4BB]/30 hover:border-[#15D8B3] transition-colors no-underline group"
+                  className="flex items-start gap-4 p-4 rounded-xl bg-[#171c28] hover:bg-[#22293a] transition-colors no-underline group"
                 >
-                  <SiWhatsapp className="w-5 h-5 text-[#15D8B3] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                  <SiWhatsapp className="w-5 h-5 text-[#15D8B3] flex-shrink-0 mt-0.5 group-hover:scale-105 transition-transform" />
                   <div>
                     <span className="text-[10px] text-[#F8FAFC]/60 font-mono uppercase block">WhatsApp Direct Chat</span>
                     <p className="text-xs font-mono font-semibold text-[#F8FAFC] group-hover:text-[#15D8B3] transition-colors">Start Instant Chat ↗</p>
                   </div>
                 </a>
 
-                <div className="flex items-start gap-4 p-4 rounded-lg bg-[#050814] border border-[#49A4BB]/30">
-                  <MapPin className="w-5 h-5 text-[#15D8B3] flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 pt-2">
+                  <MapPin className="w-4 h-4 text-[#15D8B3] flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[10px] text-[#F8FAFC]/60 font-mono uppercase block">Location</span>
-                    <p className="text-xs font-mono font-semibold text-[#F8FAFC]">{location}</p>
+                    <span className="text-[10px] text-[#F8FAFC]/60 font-mono uppercase block">Service Area</span>
+                    <p className="text-xs font-mono font-semibold text-[#F8FAFC]/85">{location}</p>
                   </div>
                 </div>
               </div>
@@ -171,11 +174,11 @@ export const Contact = ({ profile, onMessageSent }) => {
             </div>
 
             {/* Bottom Developer & Social Links Grid */}
-            <div className="pt-4 space-y-3">
+            <div className="pt-4 space-y-3 border-t border-white/[0.08]">
               <span className="text-[10px] font-mono text-[#15D8B3] font-bold uppercase tracking-wider block">
-                Developer & Social Profiles
+                Developer &amp; Social Profiles
               </span>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 {socialLinks.map((link) => {
                   const IconComponent = link.icon;
                   return (
@@ -184,7 +187,7 @@ export const Contact = ({ profile, onMessageSent }) => {
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-3 rounded-lg bg-[#050814] border border-[#49A4BB]/30 text-[#F8FAFC]/80 hover:text-[#15D8B3] hover:border-[#15D8B3] hover:-translate-y-0.5 transition-all"
+                      className="p-3 rounded-xl bg-[#171c28] text-[#F8FAFC] hover:text-[#15D8B3] hover:bg-[#22293a] transition-colors"
                       title={link.name}
                     >
                       <IconComponent className="w-4 h-4" />
@@ -197,11 +200,45 @@ export const Contact = ({ profile, onMessageSent }) => {
           </div>
 
           {/* Right Column: Send a Message Form with Validation */}
-          <div className="bg-[#050508] border border-[#49A4BB]/30 rounded-xl p-6 sm:p-8 shadow-xl h-full flex flex-col justify-between">
+          <div className="bg-[#0c0e16] rounded-2xl p-6 sm:p-8 h-full flex flex-col justify-between">
             <form onSubmit={handleSubmit} noValidate className="space-y-6 flex-grow flex flex-col justify-between">
 
               <div className="space-y-5">
-                <h3 className="text-xl font-bold text-[#F8FAFC]">Send a Message</h3>
+                <div className="space-y-3">
+                  <h3 className="text-xl font-bold text-[#F8FAFC]">Send a Message</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { label: 'Business Website', type: 'Web Development', subject: 'Business Website Inquiry' },
+                      { label: 'Full-Stack Web App', type: 'Freelance Project', subject: 'Custom Web Application Inquiry' },
+                      { label: 'Redesign & SEO', type: 'Web Development', subject: 'Website Redesign & SEO Optimization' },
+                      { label: 'Software Role', type: 'Job Opportunity', subject: 'Software Engineering Opportunity' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            inquiryType: preset.type,
+                            subject: preset.subject,
+                          }));
+                          setFormErrors((prev) => ({
+                            ...prev,
+                            inquiryType: '',
+                            subject: '',
+                          }));
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-colors cursor-pointer ${
+                          formData.subject === preset.subject
+                            ? 'bg-[#15D8B3] text-[#050508]'
+                            : 'bg-[#171c28] text-[#F8FAFC]/85 hover:bg-[#22293a] hover:text-white'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {status.success && (
                   <div className="p-4 rounded-lg bg-[#15D8B3]/10 border border-[#15D8B3]/50 text-[#15D8B3] text-xs font-mono font-semibold animate-fadeIn">

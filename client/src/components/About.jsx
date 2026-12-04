@@ -4,10 +4,10 @@ import { User, Award, GraduationCap, Code2, Cpu, CheckCircle2, BookOpen, GitPull
 export const About = ({ profile = {} }) => {
   const {
     name = 'Vishal Baraiya',
-    role = 'Software Engineer & CS Student | Web Development, AI/ML & DevOps',
-    bio = "My journey hasn't always been straightforward. Like the Phoenix, I’ve learned to turn setbacks into growth, adapt to every challenge, and come back stronger — one build at a time.",
-    aboutText1 = "Hi, I'm Vishal Baraiya! The Phoenix represents how I approach my journey — adapt, rebuild, and keep moving forward. Every challenge becomes a lesson, and every lesson shapes the next thing I build.",
-    aboutText2 = "Currently pursuing my B.Tech at Darshan University with a 9.24 CGPA, I work with React, Next.js, Node.js, ASP.NET Core, FastAPI, and Python. I've solved 300+ problems on LeetCode, qualified GATE 2026 (AIR 4226), and cleared TCS CodeVita.",
+    role = 'Full Stack Web Developer & Software Engineer',
+    bio = 'I build fast, dependable websites, custom web dashboards, and scalable backend APIs for businesses and teams in Botad, Rajkot, and worldwide.',
+    aboutText1 = "Hi, I'm Vishal Baraiya — a full-stack web developer and software engineer from Botad, Gujarat. I focus on turning business requirements into clean, easy-to-use web applications that load fast and work reliably.",
+    aboutText2 = "Currently pursuing my B.Tech CSE at Darshan University (Rajkot) with a 9.24 CGPA, I work with React, Next.js, Node.js, ASP.NET Core, FastAPI, and Python. I have solved 500+ algorithmic problems on LeetCode, qualified GATE 2026 CS (AIR 4226), and contributed 18+ merged pull requests to Webpack.",
     phone = '+91 7383359679',
     whatsapp = profile?.whatsappUrl || profile?.whatsapp || 'https://wa.me/917383359679',
     linkedin = profile?.linkedinUrl || profile?.linkedin || 'https://www.linkedin.com/in/baraiya-vishalbhai/',
@@ -90,31 +90,31 @@ export const About = ({ profile = {} }) => {
       <div className="container-fluid space-y-16">
 
         {/* Section Header */}
-        <div className="space-y-3 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0c0d12] border border-[#15D8B3]/30 text-xs font-mono text-[#15D8B3]">
+        <div className="space-y-2 text-center lg:text-left">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#15D8B3] uppercase tracking-wider">
             <User className="w-3.5 h-3.5" />
-            <span>Detailed Background & Credentials</span>
+            <span>Background &amp; Credentials</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC]">
             About {name}
           </h2>
-          <p className="text-sm sm:text-base text-[#F8FAFC]/75 max-w-2xl font-light leading-relaxed">
+          <p className="text-sm sm:text-base text-[#F8FAFC]/75 max-w-2xl font-normal leading-relaxed mx-auto lg:mx-0">
             {bio}
           </p>
         </div>
 
         {/* Biography Narrative */}
-        <div className="bg-transparent sm:bg-[#0c0d14] border-0 sm:border border-white/10 rounded-2xl p-0 sm:p-8 space-y-6">
+        <div className="bg-[#0c0e16] rounded-2xl p-6 sm:p-8 space-y-6">
           <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
             <Cpu className="w-5 h-5 text-[#15D8B3]" />
-            <span>Engineering Philosophy & Background</span>
+            <span>Engineering Philosophy &amp; Background</span>
           </h3>
-          <div className="space-y-4 text-sm text-[#F8FAFC]/80 leading-relaxed font-light">
+          <div className="space-y-4 text-sm text-[#F8FAFC]/80 leading-relaxed font-normal">
             <p>{aboutText1}</p>
             <p>{aboutText2}</p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-white/10 font-mono text-xs">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-5 border-t border-white/[0.08] font-mono text-xs">
             <div>
               <span className="text-[#15D8B3] font-bold block text-base">9.24 / 10</span>
               <span className="text-[#F8FAFC]/60 uppercase">B.Tech CGPA</span>
@@ -138,30 +138,28 @@ export const About = ({ profile = {} }) => {
         <div className="space-y-6">
           <h3 className="text-xl font-extrabold text-white flex items-center gap-2">
             <Award className="w-5 h-5 text-[#15D8B3]" />
-            <span>Key Accomplishments & Milestones</span>
+            <span>Key Accomplishments &amp; Milestones</span>
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {achievements.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-[#0c0d14] border border-white/10 rounded-xl p-6 hover:border-[#15D8B3]/50 transition-all duration-300 shadow-xl space-y-4 group flex flex-col justify-between"
+                  className="bg-[#0c0e16] rounded-2xl p-6 hover:bg-[#10131e] transition-colors space-y-3 group flex flex-col justify-between"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="w-10 h-10 rounded-lg bg-[#15D8B3]/10 border border-[#15D8B3]/30 flex items-center justify-center text-[#15D8B3] group-hover:scale-110 transition-transform">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#15D8B3]">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Icon className="w-5 h-5 text-[#15D8B3]" />
+                      <span className="text-[11px] font-mono font-semibold text-[#15D8B3]">
                         {item.badge}
                       </span>
                     </div>
                     <h4 className="text-base font-bold text-white group-hover:text-[#15D8B3] transition-colors">
                       {item.title}
                     </h4>
-                    <p className="text-xs text-[#F8FAFC]/80 leading-relaxed font-light">
+                    <p className="text-xs text-[#F8FAFC]/75 leading-relaxed font-normal">
                       {item.description}
                     </p>
                   </div>
@@ -172,15 +170,15 @@ export const About = ({ profile = {} }) => {
         </div>
 
         {/* NPTEL Certifications & Coursework Bar */}
-        <div className="bg-[#0c0d14] border border-white/10 rounded-2xl p-8 space-y-6">
+        <div className="bg-[#0c0e16] rounded-2xl p-6 sm:p-8 space-y-6">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-[#15D8B3]" />
-            <span>NPTEL Elite Certifications & Coursework</span>
+            <span>NPTEL Elite Certifications &amp; Coursework</span>
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-white/[0.08]">
             {certifications.map((cert, idx) => (
-              <div key={idx} className="p-4 rounded-xl bg-[#050508] border border-white/10 space-y-1">
+              <div key={idx} className="space-y-1">
                 <div className="text-sm font-bold text-white">{cert.name}</div>
                 <div className="text-xs text-[#F8FAFC]/70 font-mono">{cert.org}</div>
                 <div className="text-xs font-mono font-bold text-[#15D8B3]">{cert.score}</div>
@@ -189,8 +187,8 @@ export const About = ({ profile = {} }) => {
           </div>
         </div>
 
-        {/* Quick Social Connect Strip (WhatsApp, LinkedIn, Instagram) - PLACED AT THE BOTTOM */}
-        <div className="space-y-4 pt-4 border-t border-white/10">
+        {/* Quick Social Connect Strip */}
+        <div className="space-y-4 pt-4 border-t border-white/[0.08]">
           <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#15D8B3] uppercase tracking-wider">
             <MessageSquare className="w-4 h-4 text-[#15D8B3]" />
             <span>Direct Social Channels</span>
@@ -205,22 +203,20 @@ export const About = ({ profile = {} }) => {
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-[#0c0d14] border border-white/10 hover:border-[#15D8B3]/50 p-5 rounded-2xl transition-all duration-300 group shadow-xl flex items-center justify-between"
+                  className="bg-[#171c28] hover:bg-[#22293a] p-5 rounded-2xl transition-colors group flex items-center justify-between no-underline"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#15D8B3]/10 border border-[#15D8B3]/30 flex items-center justify-center text-[#15D8B3] group-hover:scale-110 transition-transform">
-                      <Icon className="w-5 h-5" />
-                    </div>
+                    <Icon className="w-5 h-5 text-[#15D8B3] shrink-0" />
                     <div>
                       <div className="text-sm font-bold text-white group-hover:text-[#15D8B3] transition-colors flex items-center gap-1.5">
                         <span>{social.name}</span>
-                        <ExternalLink className="w-3 h-3 opacity-60 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        <ExternalLink className="w-3 h-3 opacity-70" />
                       </div>
                       <div className="text-xs font-mono text-[#F8FAFC]/70 mt-0.5">{social.handle}</div>
                     </div>
                   </div>
 
-                  <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[#15D8B3]">
+                  <span className="text-[11px] font-mono font-semibold text-[#15D8B3]">
                     {social.badge}
                   </span>
                 </a>
