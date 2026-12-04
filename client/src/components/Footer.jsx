@@ -13,6 +13,7 @@ import {
   Youtube,
   ShieldCheck,
   Mail,
+  MapPin,
   ArrowRight,
   ArrowUp
 } from 'lucide-react';
@@ -21,7 +22,7 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
   const p = { ...profileData, ...profile };
   const {
     name = p.name || 'Vishal Baraiya',
-    role = p.role || 'Software Engineer & CS Student | Web Development, AI/ML & DevOps',
+    role = p.role || 'Freelance Full Stack Web Developer & Software Engineer | Web Development, AI/ML & DevOps',
     statusBadge = p.statusBadge || 'Available for full-time, part-time & freelance opportunities',
     github = p.githubUrl || p.github || 'https://github.com/mr-baraiya',
     linkedin = p.linkedinUrl || p.linkedin || 'https://www.linkedin.com/in/baraiya-vishalbhai/',
@@ -93,6 +94,11 @@ export const Footer = ({ profile = {}, profileData = profile }) => {
             <div className="text-xs font-mono font-semibold text-[#15D8B3] flex items-center gap-1.5">
               <ArrowRight className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
               <span>{statusBadge}</span>
+            </div>
+
+            <div className="text-xs font-mono text-[#F8FAFC]/70 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#15D8B3] shrink-0" />
+              <span>Serving Botad, Rajkot, Gujarat &amp; Remote Worldwide</span>
             </div>
           </div>
 

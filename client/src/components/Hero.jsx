@@ -17,7 +17,7 @@ export const Hero = ({ profile }) => {
     : 'https://catgbuvicqq4rhla.public.blob.vercel-storage.com/Vishal_Baraiya_Resume.pdf';
 
   const email = profile?.email || 'baraiyavishalbhai32@gmail.com';
-  const location = profile?.location || 'Gujarat, India';
+  const location = profile?.location || 'Botad & Rajkot, Gujarat, India';
 
   return (
     <section id="home" className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-[#050508] text-[#F8FAFC]">
@@ -30,7 +30,7 @@ export const Hero = ({ profile }) => {
             {/* Status Line */}
             <div className="inline-flex items-center gap-2 text-xs font-mono text-[#F8FAFC]/70">
               <span className="w-2 h-2 rounded-full bg-[#15D8B3]"></span>
-              <span>Available for Software Engineering Roles &amp; Projects</span>
+              <span>Freelance Full Stack Web Developer &amp; Software Engineer • Botad &amp; Rajkot, Gujarat</span>
             </div>
 
             {/* Headline */}

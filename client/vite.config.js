@@ -50,7 +50,8 @@ export default defineConfig({
           //    Serve cached API data instantly, refresh in background.
           {
             urlPattern: ({ url, request }) =>
-              url.hostname.includes('mr-baraiya-portfolio-server') &&
+              (url.hostname === 'api.vishalbaraiya.dpdns.org' ||
+                url.hostname.includes('mr-baraiya-portfolio-server')) &&
               url.pathname.startsWith('/api') &&
               request.method === 'GET',
             handler: 'StaleWhileRevalidate',

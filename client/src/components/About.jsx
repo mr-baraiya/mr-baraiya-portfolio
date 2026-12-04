@@ -13,7 +13,7 @@ export const About = ({ profile = {} }) => {
     linkedin = profile?.linkedinUrl || profile?.linkedin || 'https://www.linkedin.com/in/baraiya-vishalbhai/',
     instagram = profile?.instagramUrl || profile?.instagram || 'https://www.instagram.com/vishalbaraiya_1014/',
     email = profile?.email || 'baraiyavishalbhai32@gmail.com',
-    location = profile?.location || 'Botad, Gujarat, India - 364710 (Open to Remote)'
+    location = profile?.location || 'Botad & Rajkot, Gujarat, India - 364710 (Freelance & Remote)'
   } = profile;
 
   const socialConnectButtons = [

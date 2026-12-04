@@ -17,11 +17,21 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = [
+  clientUrl,
+  'https://vishalbaraiya.dpdns.org',
+  'https://www.vishalbaraiya.dpdns.org',
+  'https://mr-baraiya-portfolio.vercel.app'
+];
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin or any localhost / 127.0.0.1 origin in dev
-    if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) || origin === clientUrl) {
+    // Allow requests with no origin, localhost/127.0.0.1 in dev, or known frontend origins
+    if (
+      !origin ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+      allowedOrigins.includes(origin)
+    ) {
       callback(null, true);
     } else {
       callback(null, true);

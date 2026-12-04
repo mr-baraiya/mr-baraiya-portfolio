@@ -9,7 +9,7 @@ import { submitContactForm } from '../api/apiService';
 export const Contact = ({ profile, onMessageSent }) => {
   const email = profile?.email || 'baraiyavishalbhai32@gmail.com';
   const phone = profile?.phone || '+91 7383359679';
-  const location = profile?.location || 'Botad, Gujarat, India - 364710 (Open to Remote)';
+  const location = profile?.location || 'Botad & Rajkot, Gujarat, India - 364710 (Freelance & Remote)';
   const whatsappUrl = `https://wa.me/${phone.replace(/[^0-9]/g, '')}`;
 
   const socialLinks = [

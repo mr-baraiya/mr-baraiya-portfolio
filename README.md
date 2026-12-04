@@ -4,8 +4,8 @@ Full-stack developer portfolio engineered with React 19, Vite, Tailwind CSS, Exp
 
 ## Live Production Deployments
 
-- Frontend Website: https://mr-baraiya-portfolio.vercel.app
-- Backend REST API Engine: https://mr-baraiya-portfolio-server.vercel.app/api
+- Frontend Website: https://vishalbaraiya.dpdns.org
+- Backend REST API Engine: https://api.vishalbaraiya.dpdns.org/api
 
 ## Features
 
@@ -36,7 +36,7 @@ NODE_ENV=production
 MONGO_URI=mongodb+srv://<username>:<password>@cluster0.aig5i.mongodb.net/portfolio
 BLOB_STORE_ID=store_CATGBuviCQq4RhlA
 BLOB_READ_WRITE_TOKEN=vercel_blob_rw_CATGBuviCQq4RhlA_...
-CLIENT_URL=https://mr-baraiya-portfolio.vercel.app
+CLIENT_URL=https://vishalbaraiya.dpdns.org
 JWT_SECRET=your_jwt_secret_key_here
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -48,7 +48,7 @@ ADMIN_ALERT_EMAIL=your_email@gmail.com
 ### Client (`client/.env`)
 
 ```env
-VITE_API_URL=https://mr-baraiya-portfolio-server.vercel.app/api
+VITE_API_URL=https://api.vishalbaraiya.dpdns.org/api
 ```
 
 ## Local Installation & Setup

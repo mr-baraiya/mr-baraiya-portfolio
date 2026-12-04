@@ -38,13 +38,95 @@ import {
 } from './api/cacheService';
 
 import { useLocation } from 'react-router-dom';
-import { FullScreenLoader } from './components/SkeletonLoader';
 
-// Scroll to top helper component on route change
+const SITE_ORIGIN = 'https://vishalbaraiya.dpdns.org';
+
+const ROUTE_SEO = {
+  '/': {
+    title: 'Vishal Baraiya | Freelance Full Stack Web Developer & Software Engineer (Botad, Rajkot)',
+    description:
+      'Hire Vishal Baraiya (Mr. Baraiya), a Freelance Full Stack Web Developer, Web Developer, and Software Engineer in Botad & Rajkot, Gujarat. Building fast React, Next.js, Node.js, Express, MongoDB, and ASP.NET Core web apps.'
+  },
+  '/about': {
+    title: 'About Vishal Baraiya | Software Engineer & Freelance Web Developer in Botad, Rajkot',
+    description:
+      'Learn about Vishal Baraiya — B.Tech CSE (9.24 CGPA) at Darshan University, Rajkot, based in Botad, Gujarat. Freelance Full Stack Web Developer, GATE 2026 CS AIR 4226, and Webpack contributor.'
+  },
+  '/skills': {
+    title: 'Technical Skills | Full Stack Web Developer & Software Engineer — Vishal Baraiya',
+    description:
+      'Full stack web development skills: React, Next.js, Node.js, Express, MongoDB, ASP.NET Core, Python, FastAPI, Docker, and cloud deployment by Vishal Baraiya (Botad & Rajkot, Gujarat).'
+  },
+  '/projects': {
+    title: 'Full Stack Web Projects | Freelance Web Developer — Vishal Baraiya (Botad, Rajkot)',
+    description:
+      'Explore production full-stack web applications and software engineering projects built by Vishal Baraiya for clients and real-world workflows across Botad, Rajkot, and beyond.'
+  },
+  '/journey': {
+    title: 'Experience & Journey | Software Engineer — Vishal Baraiya (Botad & Rajkot)',
+    description:
+      'Developer progression, Teaching Assistant experience at Darshan University Rajkot, hackathons, and freelance full stack engineering journey of Vishal Baraiya.'
+  },
+  '/experience': {
+    title: 'Experience & Journey | Software Engineer — Vishal Baraiya (Botad & Rajkot)',
+    description:
+      'Developer progression, Teaching Assistant experience at Darshan University Rajkot, hackathons, and freelance full stack engineering journey of Vishal Baraiya.'
+  },
+  '/achievements': {
+    title: 'Achievements & Certifications | Vishal Baraiya — Software Engineer',
+    description:
+      'GATE 2026 CS AIR 4226, Code 2 Trade Hackathon Runner-up, Odoo Hackathon Finalist, NPTEL certifications, and 500+ LeetCode problems solved.'
+  },
+  '/gallery': {
+    title: 'Certificates & Gallery | Vishal Baraiya — Full Stack Web Developer',
+    description:
+      'Verified academic, hackathon, open-source, and engineering certificates of Vishal Baraiya.'
+  },
+  '/open-source': {
+    title: 'Open Source Contributions | Webpack Contributor — Vishal Baraiya',
+    description:
+      'Merged Webpack CLI pull requests, npm packages, and open-source software engineering work by Vishal Baraiya.'
+  },
+  '/pull-requests': {
+    title: 'Open Source Contributions | Webpack Contributor — Vishal Baraiya',
+    description:
+      'Merged Webpack CLI pull requests, npm packages, and open-source software engineering work by Vishal Baraiya.'
+  },
+  '/api-docs': {
+    title: 'REST API Documentation & Status | Vishal Baraiya Portfolio',
+    description:
+      'Live Express.js and MongoDB Atlas REST API health monitor and endpoint documentation for Vishal Baraiya Portfolio.'
+  },
+  '/api-info': {
+    title: 'REST API Documentation & Status | Vishal Baraiya Portfolio',
+    description:
+      'Live Express.js and MongoDB Atlas REST API health monitor and endpoint documentation for Vishal Baraiya Portfolio.'
+  },
+  '/contact': {
+    title: 'Hire Freelance Web Developer in Botad & Rajkot | Contact Vishal Baraiya',
+    description:
+      'Contact Vishal Baraiya for freelance website development, full stack web applications, or software engineering roles in Botad, Rajkot, Gujarat, and remote projects.'
+  }
+};
+
+// Scroll to top & update per-route SEO meta tags on navigation
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    if (pathname.startsWith('/admin')) return;
+
+    const seo = ROUTE_SEO[pathname] || ROUTE_SEO['/'];
+    document.title = seo.title;
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', seo.description);
+
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', `${SITE_ORIGIN}${pathname === '/' ? '/' : pathname}`);
+    }
   }, [pathname]);
   return null;
 };
@@ -79,21 +161,13 @@ export function App() {
   const [experiences, setExperiences]   = useState(() => getCached(CACHE_KEYS.EXPERIENCE)|| []);
   const [dbStatus, setDbStatus]         = useState({ isConnected: false });
 
-  // `bootstrapping` — true only on the very first load when there is NO cache at all
-  const hasAnyCache =
-    getCached(CACHE_KEYS.PROFILE) !== null ||
-    getCached(CACHE_KEYS.PROJECTS) !== null;
-  const [bootstrapping, setBootstrapping] = useState(!hasAnyCache);
-
-  // `refreshing` — true during background API re-fetch (shows the slim LoadingBar)
+  // `refreshing` — true during background API fetch (shows the slim LoadingBar)
   const [refreshing, setRefreshing] = useState(false);
 
   /**
-   * Fetch fresh data from the API.
-   * @param {boolean} silent - If true, only shows LoadingBar (not full-screen loader)
+   * Fetch fresh data from the API without blocking page render.
    */
-  const loadData = useCallback(async (silent = false) => {
-    if (!silent) setBootstrapping(true);
+  const loadData = useCallback(async () => {
     setRefreshing(true);
 
     try {
@@ -128,27 +202,19 @@ export function App() {
     } catch (err) {
       console.error('[App] Error loading portfolio data:', err);
     } finally {
-      setBootstrapping(false);
       setRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
-    // If we have cache, load silently in background; otherwise show full-screen loader
-    const hasCachedData = getCached(CACHE_KEYS.PROFILE) !== null;
-    loadData(!hasCachedData === false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    loadData();
+  }, [loadData]);
 
   // Expose cache invalidation so admin mutations can force a refresh
   const refreshData = useCallback(() => {
     invalidateAllCache();
-    loadData(false);
+    loadData();
   }, [loadData]);
-
-  if (bootstrapping) {
-    return <FullScreenLoader />;
-  }
 
   return (
     <Router>

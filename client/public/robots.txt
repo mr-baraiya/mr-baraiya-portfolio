@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/*
 
-Sitemap: https://mr-baraiya-portfolio.vercel.app/sitemap.xml
+Sitemap: https://vishalbaraiya.dpdns.org/sitemap.xml
